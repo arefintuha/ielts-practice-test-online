@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Studio AI — Official Computer-Delivered Simulator & Examiner</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Plus Jakarta Sans, Inter, Newsreader, JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        ielts: {
+                            navy: '#0F172A',
+                            crimson: '#E11D48',
+                            crimsonDark: '#BE123C',
+                            emerald: '#059669'
+                        }
+                    },
+                    animation: {
+                        'wave': 'soundWave 0.8s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        soundWave: {
+                            '0%': { height: '25%' },
+                            '100%': { height: '100%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .ielts-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .ielts-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+        .ielts-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .ielts-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .user-highlight { background-color: #fef08a; border-bottom: 2px solid #eab308; border-radius: 2px; padding: 0 2px; }
+        .evidence-highlight { background-color: #d1fae5; border-bottom: 2px solid #059669; color: #064e3b; border-radius: 4px; padding: 2px 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- UNIFIED TOP NAVIGATION BAR                                            -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            
+            <!-- Brand Logo -->
+            <button onclick="switchMainView('dashboard')" class="flex items-center space-x-2.5 text-left group cursor-pointer flex-shrink-0">
+                <div class="bg-ielts-crimson text-white font-display font-extrabold px-2.5 py-1.5 rounded-lg tracking-wider text-xs sm:text-sm shadow-xs group-hover:bg-ielts-crimsonDark transition">
+                    IELTS
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-slate-900 text-sm sm:text-base tracking-tight">Studio AI</span>
+                        <span class="hidden xl:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">Official Exam Portal</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 hidden md:block leading-none mt-0.5">Computer-Delivered Simulator &amp; Examiner</p>
+                </div>
+            </button>
+
+            <!-- Center Navigation Tabs (Desktop) -->
+            <nav class="hidden lg:flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 space-x-1">
+                <button onclick="switchMainView('dashboard')" id="nav-dashboard" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-ielts-navy text-white shadow-xs">
+                    <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+                    <span>Dashboard &amp; Band</span>
+                </button>
+                <button onclick="switchMainView('listening')" id="nav-listening" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5">
+                    <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+                    <span>Listening</span>
+                    <span id="nav-badge-listening" class="hidden px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold"></span>
+                </button>
+                <button onclick="switchMainView('reading')" id="nav-reading" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5">
+                    <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                    <span>Reading</span>
+                    <span id="nav-badge-reading" class="hidden px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold"></span>
+                </button>
+                <button onclick="switchMainView('writing')" id="nav-writing" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5">
+                    <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                    <span>Writing</span>
+                    <span id="nav-badge-writing" class="hidden px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold"></span>
+                </button>
+                <button onclick="switchMainView('speaking')" id="nav-speaking" class="main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5">
+                    <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                    <span>Speaking</span>
+                    <span id="nav-badge-speaking" class="hidden px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[10px] font-mono font-bold"></span>
+                </button>
+            </nav>
+
+            <!-- Right Actions: Track Toggle & API Key Status -->
+            <div class="flex items-center space-x-2 flex-shrink-0">
+                <!-- Global Academic / General Training Toggle -->
+                <div class="hidden sm:flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-bold">
+                    <button onclick="setGlobalTrack('academic')" id="track-btn-academic" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer">Academic</button>
+                    <button onclick="setGlobalTrack('general')" id="track-btn-general" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 transition cursor-pointer">General</button>
+                </div>
+
+                <!-- API Status Button -->
+                <button onclick="toggleModal('api-modal')" id="api-status-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span id="api-status-text">Add API Key</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Sub-Navigation Bar -->
+        <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-2 py-1.5 overflow-x-auto flex items-center justify-between gap-1">
+            <button onclick="switchMainView('dashboard')" id="mnav-dashboard" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-ielts-navy text-white text-center whitespace-nowrap">Dashboard</button>
+            <button onclick="switchMainView('listening')" id="mnav-listening" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 text-center whitespace-nowrap">Listening</button>
+            <button onclick="switchMainView('reading')" id="mnav-reading" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 text-center whitespace-nowrap">Reading</button>
+            <button onclick="switchMainView('writing')" id="mnav-writing" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 text-center whitespace-nowrap">Writing</button>
+            <button onclick="switchMainView('speaking')" id="mnav-speaking" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 text-center whitespace-nowrap">Speaking</button>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION BANNER (Replaces alert/confirm)                    -->
+    <!-- ===================================================================== -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-start space-x-3 transition-all">
+        <i id="toast-icon" data-lucide="info" class="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0"></i>
+        <div class="flex-1 text-xs sm:text-sm leading-relaxed" id="toast-message">Notification</div>
+        <button onclick="hideToast()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- API SETTINGS & WEBSITE EMBEDDING MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="api-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-ielts-crimson"></i>
+                    API Configuration &amp; Website Hosting
+                </h3>
+                <button onclick="toggleModal('api-modal')" class="text-slate-400 hover:text-slate-600 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                All four modules include built-in sample exams that work immediately with zero setup. To enable <strong>unlimited AI Test Generation</strong> and <strong>Senior AI Writing &amp; Speaking Grading</strong> on your personal website, enter your Google Gemini API key below (stored privately in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code>).
+            </p>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Google Gemini API Key</label>
+                <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-ielts-navy focus:border-ielts-navy outline-none">
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    How to Embed on Your Website:
+                </div>
+                <p>Upload this single <code class="text-slate-900 font-semibold">ielts-studio-ai-complete.html</code> file to your web host (WordPress, Webflow, Vercel, Netlify, or cPanel), or embed it inside any page using <code class="bg-white px-1 py-0.5 border border-slate-200 rounded">&lt;iframe src="ielts-studio-ai-complete.html" width="100%" height="900px"&gt;&lt;/iframe&gt;</code>.</p>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2">
+                <button onclick="clearApiKey()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Clear Key</button>
+                <button onclick="saveApiKey()" class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-ielts-navy hover:bg-slate-800 rounded-xl transition cursor-pointer">Save &amp; Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Text Highlighter Toolbar for Reading Module -->
+    <div id="reading-selection-toolbar" class="hidden fixed z-50 bg-slate-900 text-white rounded-xl shadow-xl border border-slate-700 px-2 py-1.5 flex items-center gap-1.5 text-xs font-semibold">
+        <button onclick="applyReadingHighlight()" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 hover:bg-amber-300 flex items-center gap-1 cursor-pointer">
+            <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
+            <span>Highlight</span>
+        </button>
+        <button onclick="document.getElementById('reading-selection-toolbar').classList.add('hidden')" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                                -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: DASHBOARD & OVERALL IELTS BAND SCORE CALCULATOR           -->
+        <!-- ================================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+            
+            <!-- Hero & Official Overall Band Score Card -->
+            <div class="bg-ielts-navy text-white rounded-3xl shadow-xl border border-slate-800 overflow-hidden">
+                <div class="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    <!-- Left Copy (7 cols) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>British Council / IDP 0.0–9.0 Rubric Calibrated</span>
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                            Complete Computer-Delivered IELTS Exam Portal
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                            Practice all four official IELTS modules under authentic exam conditions. Receive human-calibrated band scores, sentence-level grammar &amp; lexical upgrades, trap diagnostics, and an automatic Overall IELTS Band Score calculation.
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="switchMainView('listening')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                <span>Start Full Practice Suite</span>
+                            </button>
+                            <button onclick="toggleModal('api-modal')" class="px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-xs sm:text-sm rounded-xl transition flex items-center gap-2 cursor-pointer">
+                                <i data-lucide="code-2" class="w-4 h-4"></i>
+                                <span>Website Embed Guide</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Overall Band Score Calculator Card (5 cols) -->
+                    <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-widest text-rose-400">Official TRF Estimator</div>
+                                <h2 class="font-display text-lg font-bold text-white">Overall IELTS Band Score</h2>
+                            </div>
+                            <span id="dash-cefr-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-slate-200 border border-white/15">
+                                Awaiting Scores
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-6 my-4">
+                            <div class="w-28 h-28 rounded-2xl bg-slate-950/70 border border-white/15 flex flex-col items-center justify-center flex-shrink-0">
+                                <span id="dash-overall-band" class="font-mono text-4xl sm:text-5xl font-extrabold text-white">—</span>
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Overall Band</span>
+                            </div>
+
+                            <!-- 4 Skill Mini Bars -->
+                            <div class="flex-1 space-y-2.5 text-xs">
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1">
+                                        <span class="text-slate-300">Listening</span>
+                                        <span id="dash-score-listening" class="font-mono text-white">—</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="dash-bar-listening" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1">
+                                        <span class="text-slate-300">Reading</span>
+                                        <span id="dash-score-reading" class="font-mono text-white">—</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="dash-bar-reading" class="h-full bg-sky-400 transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1">
+                                        <span class="text-slate-300">Writing</span>
+                                        <span id="dash-score-writing" class="font-mono text-white">—</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="dash-bar-writing" class="h-full bg-rose-400 transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between font-semibold mb-1">
+                                        <span class="text-slate-300">Speaking</span>
+                                        <span id="dash-score-speaking" class="font-mono text-white">—</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="dash-bar-speaking" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p id="dash-overall-note" class="text-xs text-slate-300 leading-relaxed pt-2 border-t border-white/10">
+                            Complete any module below to record your official band. When all 4 modules are completed, your Overall Band is rounded using official `.25 → .5` and `.75 → +1.0` rules.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 4 Quick-Launch Module Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                
+                <!-- Listening Card -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="headphones" class="w-5 h-5"></i>
+                            </div>
+                            <span id="card-band-listening" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Not Taken</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base mb-1">1. IELTS Listening</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            Parts 1–4 multi-speaker audio simulator with British/Australian/US voices, 30s pre-read timer, Exam Mode (Play Once), and transcript distractor analysis.
+                        </p>
+                    </div>
+                    <button onclick="switchMainView('listening')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Launch Listening Test</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Reading Card -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                                <i data-lucide="book-open" class="w-5 h-5"></i>
+                            </div>
+                            <span id="card-band-reading" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Not Taken</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base mb-1">2. IELTS Reading</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            Computer-delivered split-screen passage &amp; questions with live text highlighter, TRUE/FALSE/NOT GIVEN, Matching Headings, and Evidence Locator.
+                        </p>
+                    </div>
+                    <button onclick="switchMainView('reading')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Launch Reading Test</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Writing Card -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-50 text-ielts-crimson flex items-center justify-center">
+                                <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                            </div>
+                            <span id="card-band-writing" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Not Taken</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base mb-1">3. IELTS Writing</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            Academic Task 1, General Letters &amp; Task 2 Essays graded by a Senior AI Examiner across all 4 rubric criteria with sentence fixes &amp; Band 9 rewrite.
+                        </p>
+                    </div>
+                    <button onclick="switchMainView('writing')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Launch Writing Examiner</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Speaking Card -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="mic" class="w-5 h-5"></i>
+                            </div>
+                            <span id="card-band-speaking" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Not Taken</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base mb-1">4. IELTS Speaking</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            Interactive 3-part AI Voice Examiner (Interview, Part 2 Cue Card with 1-min prep timer, and Part 3 Discussion) with live mic transcription &amp; Band grading.
+                        </p>
+                    </div>
+                    <button onclick="switchMainView('speaking')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span>Launch Speaking Interview</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Saved Attempt History Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base font-bold text-slate-900">Candidate Assessment History</h3>
+                        <p class="text-xs text-slate-500">Your completed module scores are saved automatically in your browser.</p>
+                    </div>
+                    <button onclick="clearAllHistory()" class="self-start sm:self-auto px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-red-600 bg-slate-100 hover:bg-red-50 rounded-lg transition cursor-pointer">
+                        Reset All Scores
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 px-3">Date &amp; Time</th>
+                                <th class="py-2.5 px-3">Module</th>
+                                <th class="py-2.5 px-3">Task / Topic</th>
+                                <th class="py-2.5 px-3">Raw / Details</th>
+                                <th class="py-2.5 px-3 text-right">Official Band</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100">
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-slate-400 text-xs">No completed tests recorded yet. Complete any module above to populate your official score history.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: IELTS LISTENING SIMULATOR & EXAMINER                      -->
+        <!-- ================================================================= -->
+        <section id="view-listening" class="hidden space-y-6">
+            
+            <!-- Top Control Bar -->
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Select IELTS Listening Module</span>
+                            <button onclick="toggleListeningExamMode()" id="ls-exam-mode-btn" class="text-xs font-bold px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200 transition flex items-center gap-1.5 cursor-pointer">
+                                <i id="ls-exam-icon" data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                                <span id="ls-exam-label">Practice Mode (Replay OK)</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button onclick="selectListeningPart(1)" id="ls-part-1" class="ls-part-btn px-3 py-2.5 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition">
+                                <div class="text-[10px] font-bold uppercase opacity-80">Part 1</div>
+                                <div class="text-xs sm:text-sm font-semibold truncate">Social Dialogue</div>
+                            </button>
+                            <button onclick="selectListeningPart(2)" id="ls-part-2" class="ls-part-btn px-3 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Part 2</div>
+                                <div class="text-xs sm:text-sm font-semibold truncate">Everyday Monologue</div>
+                            </button>
+                            <button onclick="selectListeningPart(3)" id="ls-part-3" class="ls-part-btn px-3 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Part 3</div>
+                                <div class="text-xs sm:text-sm font-semibold truncate">Academic Seminar</div>
+                            </button>
+                            <button onclick="selectListeningPart(4)" id="ls-part-4" class="ls-part-btn px-3 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Part 4</div>
+                                <div class="text-xs sm:text-sm font-semibold truncate">University Lecture</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Speaker Accent</label>
+                            <select id="ls-accent-select" class="w-full sm:w-44 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 outline-none">
+                                <option value="Mixed International">Mixed International</option>
+                                <option value="British RP">British RP (UK)</option>
+                                <option value="Australian">Australian (AU)</option>
+                                <option value="North American">North American (US/CA)</option>
+                            </select>
+                        </div>
+                        <button onclick="generateListeningTest()" id="ls-gen-btn" class="px-4 py-2.5 bg-ielts-navy hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Generate New AI Test</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="ls-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <i data-lucide="audio-waveform" class="w-10 h-10 text-emerald-600 mx-auto mb-3 animate-pulse"></i>
+                <h3 class="font-display text-lg font-bold text-slate-900">Generating Authentic IELTS Audio Script &amp; Questions...</h3>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">Embedding natural self-correction distractors, paraphrased cues, and 10 exam questions.</p>
+            </div>
+
+            <!-- Listening Workspace -->
+            <div id="ls-workspace" class="space-y-6">
+                <!-- Sticky Audio Console -->
+                <div class="bg-ielts-navy text-white rounded-2xl shadow-lg border border-slate-800 p-4 sm:p-5 sticky top-16 z-20">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <button onclick="toggleListeningAudio()" id="ls-play-btn" class="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center shadow-md transition flex-shrink-0 cursor-pointer">
+                                <i id="ls-play-icon" data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+                            </button>
+                            <button onclick="restartListeningAudio()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center transition flex-shrink-0 cursor-pointer" title="Restart Audio">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="startListeningPrep()" id="ls-prep-btn" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
+                                <i data-lucide="book-open-reader" class="w-3.5 h-3.5"></i>
+                                <span id="ls-prep-label">30s Prep</span>
+                            </button>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span id="ls-part-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white/15 text-emerald-300">PART 1</span>
+                                    <div id="ls-visualizer" class="hidden items-end space-x-0.5 h-3.5">
+                                        <span class="w-0.5 bg-emerald-400 rounded-full animate-wave" style="animation-delay:0ms"></span>
+                                        <span class="w-0.5 bg-emerald-400 rounded-full animate-wave" style="animation-delay:200ms"></span>
+                                        <span class="w-0.5 bg-emerald-400 rounded-full animate-wave" style="animation-delay:350ms"></span>
+                                        <span class="w-0.5 bg-emerald-400 rounded-full animate-wave" style="animation-delay:150ms"></span>
+                                    </div>
+                                    <span id="ls-speaker-badge" class="text-xs text-slate-300 truncate">Ready to play</span>
+                                </div>
+                                <h2 id="ls-test-title" class="font-display text-sm sm:text-base font-bold text-white truncate mt-0.5">Harbourview Community Wellness &amp; Sports Centre</h2>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 max-w-xl">
+                            <div class="flex-1">
+                                <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                    <span id="ls-status-text">Click Play or 30s Prep</span>
+                                    <span id="ls-time-display" class="font-mono text-slate-300">00:00 / 00:00</span>
+                                </div>
+                                <div id="ls-scrubber" onclick="scrubListeningAudio(event)" class="w-full h-2.5 bg-slate-800 hover:bg-slate-700 rounded-full overflow-hidden cursor-pointer">
+                                    <div id="ls-progress-bar" class="h-full bg-emerald-400 transition-all duration-200 pointer-events-none" style="width:0%"></div>
+                                </div>
+                            </div>
+                            <select id="ls-speed-select" onchange="changeListeningSpeed()" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none self-end sm:self-center">
+                                <option value="0.85">0.85x</option>
+                                <option value="1.0" selected>1.0x</option>
+                                <option value="1.15">1.15x</option>
+                                <option value="1.25">1.25x</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Sheet + Palette -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-5">
+                        <div class="bg-slate-50 border-l-4 border-ielts-navy p-4 rounded-r-xl">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Listening Context</div>
+                            <p id="ls-context" class="text-sm text-slate-700 leading-relaxed"></p>
+                        </div>
+                        <div id="ls-questions-container" class="space-y-5"></div>
+                        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <span class="text-xs text-slate-500">Check spelling and word limits before submitting.</span>
+                            <button onclick="gradeListeningTest()" class="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                <i data-lucide="check-double" class="w-4 h-4"></i>
+                                <span>Submit &amp; Grade Listening Test</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Question Palette</span>
+                                <span id="ls-answered-count" class="text-xs font-bold text-slate-700">0 / 10</span>
+                            </div>
+                            <div id="ls-palette" class="grid grid-cols-5 gap-2"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 text-xs text-slate-600 space-y-2">
+                            <h4 class="font-bold text-slate-900 text-sm">Examiner Listening Rules</h4>
+                            <p>&bull; <strong>Distractor Traps:</strong> Speakers often state a detail and immediately correct themselves.</p>
+                            <p>&bull; <strong>Word Limits:</strong> Exceeding <code class="bg-slate-100 px-1 rounded">NO MORE THAN TWO WORDS</code> scores 0.</p>
+                            <p>&bull; <strong>Auto-Saved:</strong> Your band score updates the Dashboard automatically.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listening Results & Transcript -->
+            <div id="ls-results" class="hidden space-y-6">
+                <div class="bg-ielts-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <div class="text-center bg-white/10 border border-white/15 rounded-2xl p-5 w-44 flex-shrink-0">
+                        <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Listening Band</div>
+                        <div id="ls-res-band" class="font-mono text-5xl font-extrabold my-1">8.0</div>
+                        <div id="ls-res-raw" class="text-xs text-slate-300">8 / 10 Correct</div>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="font-display text-xl font-bold mb-1">Listening Assessment &amp; Trap Breakdown</h3>
+                        <p id="ls-res-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                    <button onclick="switchMainView('dashboard')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                        View Overall Band
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                        <h4 class="font-display font-bold text-slate-900">Answer Key &amp; Distractor Analysis</h4>
+                        <div id="ls-res-breakdown" class="space-y-3"></div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col max-h-[700px]">
+                        <h4 class="font-display font-bold text-slate-900 mb-3 pb-2 border-b border-slate-100">Annotated Audio Transcript</h4>
+                        <div id="ls-res-transcript" class="flex-1 overflow-y-auto ielts-scroll space-y-2.5 text-sm"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: IELTS READING SIMULATOR (SPLIT-SCREEN COMPUTER DELIVERED) -->
+        <!-- ================================================================= -->
+        <section id="view-reading" class="hidden space-y-4">
+            
+            <!-- Top Control Bar -->
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-3.5 sm:p-4">
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+                        <button onclick="selectReadingModule('acad_p1')" id="rd-mod-acad_p1" class="rd-mod-btn px-3 py-2 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition">
+                            <div class="text-[10px] font-bold uppercase opacity-80">Academic</div>
+                            <div class="text-xs sm:text-sm font-semibold truncate">Passage 1 (Factual)</div>
+                        </button>
+                        <button onclick="selectReadingModule('acad_p2')" id="rd-mod-acad_p2" class="rd-mod-btn px-3 py-2 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Academic</div>
+                            <div class="text-xs sm:text-sm font-semibold truncate">Passage 2 (Discursive)</div>
+                        </button>
+                        <button onclick="selectReadingModule('acad_p3')" id="rd-mod-acad_p3" class="rd-mod-btn px-3 py-2 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Academic</div>
+                            <div class="text-xs sm:text-sm font-semibold truncate">Passage 3 (Argumentative)</div>
+                        </button>
+                        <button onclick="selectReadingModule('gt_sec3')" id="rd-mod-gt_sec3" class="rd-mod-btn px-3 py-2 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                            <div class="text-[10px] font-bold uppercase text-ielts-crimson">General Training</div>
+                            <div class="text-xs sm:text-sm font-semibold truncate">Section 3 (Long Text)</div>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <select id="rd-topic-select" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-700 outline-none">
+                            <option value="Science & Technology">Science &amp; Technology</option>
+                            <option value="Environmental Studies">Environmental Studies</option>
+                            <option value="History & Archaeology">History &amp; Archaeology</option>
+                            <option value="Psychology & Sociology">Psychology &amp; Sociology</option>
+                        </select>
+                        <button onclick="generateReadingTest()" id="rd-gen-btn" class="px-4 py-2.5 bg-ielts-navy hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Generate New AI Passage</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="rd-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <i data-lucide="book-open" class="w-10 h-10 text-emerald-600 mx-auto mb-3 animate-pulse"></i>
+                <h3 class="font-display text-lg font-bold text-slate-900">Drafting 700-Word Academic Passage &amp; 13 Questions...</h3>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1">Creating Paragraphs A–F with TRUE/FALSE/NOT GIVEN, Matching Headings, and Summary Completion items.</p>
+            </div>
+
+            <!-- Mobile Split Pane Switcher -->
+            <div class="lg:hidden grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-slate-200">
+                <button onclick="switchReadingMobilePane('passage')" id="rd-mob-passage" class="py-2 text-xs font-bold rounded-lg bg-slate-900 text-white">Reading Passage</button>
+                <button onclick="switchReadingMobilePane('questions')" id="rd-mob-questions" class="py-2 text-xs font-bold rounded-lg text-slate-600">Questions (1–13)</button>
+            </div>
+
+            <!-- Split-Screen Reading Workspace -->
+            <div id="rd-workspace" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Left Pane: Reading Passage -->
+                <div id="rd-left-pane" class="bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:h-[calc(100vh-220px)] min-h-[520px] overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                        <span id="rd-mod-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-ielts-navy text-white">ACADEMIC PASSAGE 1</span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="clearReadingHighlights()" class="px-2 py-1 text-xs font-semibold text-slate-600 hover:text-red-600 bg-white border border-slate-200 rounded-lg cursor-pointer">Clear Highlights</button>
+                            <div class="flex bg-white border border-slate-200 rounded-lg overflow-hidden text-xs font-bold">
+                                <button onclick="changeReadingFont(-1)" class="px-2 py-1 hover:bg-slate-100 border-r border-slate-200">A-</button>
+                                <button onclick="changeReadingFont(0)" class="px-2 py-1 hover:bg-slate-100 border-r border-slate-200">A</button>
+                                <button onclick="changeReadingFont(1)" class="px-2 py-1 hover:bg-slate-100">A+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto ielts-scroll p-5 sm:p-7">
+                        <h2 id="rd-title" class="font-serif text-xl sm:text-2xl font-bold text-slate-900 mb-1.5"></h2>
+                        <p id="rd-subtitle" class="font-serif italic text-sm text-slate-500 mb-5 pb-4 border-b border-slate-100"></p>
+                        <div id="rd-paragraphs" class="space-y-4 font-serif text-slate-800 leading-relaxed text-[15px]"></div>
+                    </div>
+                </div>
+
+                <!-- Right Pane: Questions & Navigator -->
+                <div id="rd-right-pane" class="hidden lg:flex bg-white rounded-2xl border border-slate-200 shadow-xs flex-col lg:h-[calc(100vh-220px)] min-h-[520px] overflow-hidden">
+                    <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <span id="rd-answered-badge" class="text-xs font-bold text-slate-700">0 / 13 Answered</span>
+                        <button onclick="gradeReadingTest()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition cursor-pointer">
+                            Submit &amp; Grade Reading
+                        </button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto ielts-scroll p-4 sm:p-6 space-y-6">
+                        <div id="rd-questions-container" class="space-y-6"></div>
+                        <div class="pt-4 border-t border-slate-200 flex justify-end">
+                            <button onclick="gradeReadingTest()" class="w-full sm:w-auto px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition cursor-pointer">
+                                Submit &amp; Grade Reading Test
+                            </button>
+                        </div>
+                    </div>
+                    <div class="px-4 py-2.5 border-t border-slate-200 bg-slate-50">
+                        <div id="rd-palette" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reading Results -->
+            <div id="rd-results" class="hidden space-y-6 pt-4">
+                <div class="bg-ielts-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <div class="text-center bg-white/10 border border-white/15 rounded-2xl p-5 w-44 flex-shrink-0">
+                        <div id="rd-res-label" class="text-xs font-bold uppercase tracking-widest text-sky-400">Academic Band</div>
+                        <div id="rd-res-band" class="font-mono text-5xl font-extrabold my-1">7.5</div>
+                        <div id="rd-res-raw" class="text-xs text-slate-300">11 / 13 Correct</div>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="font-display text-xl font-bold mb-1">Reading Diagnostic &amp; Evidence Locator</h3>
+                        <p id="rd-res-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                    <button onclick="switchMainView('dashboard')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                        View Overall Band
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+                    <h4 class="font-display font-bold text-slate-900 mb-4">Question-by-Question Review (Click "Locate Evidence" to highlight proof in the passage)</h4>
+                    <div id="rd-res-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: IELTS WRITING SENIOR AI EXAMINER                          -->
+        <!-- ================================================================= -->
+        <section id="view-writing" class="hidden space-y-6">
+            
+            <!-- Module Selector & Timer -->
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+                        <button onclick="selectWritingTask('academic_task1')" id="wr-tab-academic_task1" class="wr-tab-btn px-4 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                            <div class="text-xs sm:text-sm font-bold">Academic Task 1</div>
+                            <div class="text-[11px] opacity-75">Charts, Graphs &amp; Processes (150+ words)</div>
+                        </button>
+                        <button onclick="selectWritingTask('general_task1')" id="wr-tab-general_task1" class="wr-tab-btn px-4 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                            <div class="text-xs sm:text-sm font-bold">General Task 1</div>
+                            <div class="text-[11px] opacity-75">Formal / Informal Letter (150+ words)</div>
+                        </button>
+                        <button onclick="selectWritingTask('task2')" id="wr-tab-task2" class="wr-tab-btn px-4 py-2.5 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition">
+                            <div class="text-xs sm:text-sm font-bold">Task 2 Essay</div>
+                            <div class="text-[11px] opacity-80">Academic &amp; General (250+ words)</div>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3 self-start lg:self-center">
+                        <i data-lucide="clock" class="w-4 h-4 text-ielts-crimson"></i>
+                        <span id="wr-timer" class="font-mono text-base font-bold text-slate-900">40:00</span>
+                        <button onclick="toggleWritingTimer()" id="wr-timer-btn" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Start</button>
+                        <button onclick="resetWritingTimer()" class="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt & Editor Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Question Prompt -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Examination Prompt</span>
+                        <button onclick="loadRandomWritingPrompt()" class="text-xs font-bold text-ielts-crimson hover:text-ielts-crimsonDark bg-rose-50 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                            New Official Topic
+                        </button>
+                    </div>
+                    <textarea id="wr-prompt-input" rows="8" class="w-full flex-1 p-3.5 bg-slate-50 border border-slate-200 rounded-xl font-serif text-sm text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none resize-none"></textarea>
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between text-xs text-slate-500">
+                        <span>Target: <strong id="wr-target-label" class="text-slate-800">250+ words</strong></span>
+                        <span>Official 0.0–9.0 Rubric</span>
+                    </div>
+                </div>
+
+                <!-- Right: Answer Sheet -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Candidate Answer Sheet</span>
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="text-slate-500">Paragraphs: <strong id="wr-para-count" class="text-slate-900">0</strong></span>
+                            <span id="wr-word-badge" class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 font-mono font-bold">0 / 250 words</span>
+                        </div>
+                    </div>
+                    <textarea id="wr-essay-input" oninput="updateWritingCounts()" rows="13" class="w-full flex-1 p-4 border border-slate-200 rounded-xl font-serif text-base text-slate-800 leading-relaxed focus:ring-2 focus:ring-slate-900 outline-none resize-y" placeholder="Write your IELTS response here..."></textarea>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <button onclick="loadSampleWritingEssay()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 underline cursor-pointer">Load Sample Band 8 Essay</button>
+                        <button onclick="gradeWritingEssay()" id="wr-grade-btn" class="w-full sm:w-auto px-6 py-3 bg-ielts-crimson hover:bg-ielts-crimsonDark text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Grade My Essay (Official Rubric)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Writing Loading -->
+            <div id="wr-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <i data-lucide="loader-2" class="w-9 h-9 text-ielts-crimson mx-auto mb-3 animate-spin"></i>
+                <h3 class="font-display text-lg font-bold text-slate-900">Senior IELTS Examiner Reviewing Script...</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Scoring Task Achievement/Response, Coherence &amp; Cohesion, Lexical Resource, and Grammatical Range.</p>
+            </div>
+
+            <!-- Writing Evaluation Report -->
+            <div id="wr-results" class="hidden space-y-6">
+                <div class="bg-ielts-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <div class="text-center bg-white/10 border border-white/15 rounded-2xl p-5 w-44 flex-shrink-0">
+                        <div class="text-xs font-bold uppercase tracking-widest text-rose-400">Writing Band</div>
+                        <div id="wr-res-band" class="font-mono text-5xl font-extrabold my-1">7.5</div>
+                        <div id="wr-res-cefr" class="text-xs font-bold text-emerald-300">CEFR C1</div>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="font-display text-xl font-bold mb-1">Senior Examiner Verdict</h3>
+                        <p id="wr-res-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                    <button onclick="switchMainView('dashboard')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                        View Overall Band
+                    </button>
+                </div>
+
+                <!-- 4 Criteria Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 id="wr-c1-title" class="font-display font-bold text-slate-900">Task Response</h4>
+                            <span id="wr-c1-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.5</span>
+                        </div>
+                        <p id="wr-c1-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Coherence &amp; Cohesion</h4>
+                            <span id="wr-c2-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.5</span>
+                        </div>
+                        <p id="wr-c2-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Lexical Resource</h4>
+                            <span id="wr-c3-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.0</span>
+                        </div>
+                        <p id="wr-c3-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Grammatical Range &amp; Accuracy</h4>
+                            <span id="wr-c4-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.0</span>
+                        </div>
+                        <p id="wr-c4-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Corrections & Band 9 Model -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+                        <h4 class="font-display font-bold text-slate-900">Sentence-Level Corrections &amp; Upgrades</h4>
+                        <div id="wr-res-corrections" class="space-y-3"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+                        <h4 class="font-display font-bold text-slate-900">Band 9.0 Model Rewrite</h4>
+                        <div id="wr-res-model" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-serif text-sm text-slate-800 leading-relaxed space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 5: IELTS SPEAKING 3-PART LIVE AI VOICE EXAMINER              -->
+        <!-- ================================================================= -->
+        <section id="view-speaking" class="hidden space-y-6">
+            
+            <!-- Speaking Test Control Header -->
+            <div class="bg-white rounded-2xl shadow-xs border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Official 11–14 Minute Speaking Format</span>
+                        <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Interactive 3-Part AI Speaking Examiner</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Speak via your microphone (live speech-to-text) or type your spoken responses across Part 1, Part 2 Cue Card, and Part 3 Discussion.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="startNewSpeakingSession()" class="px-4 py-2.5 bg-ielts-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-400"></i>
+                            <span>New Speaking Test</span>
+                        </button>
+                        <button onclick="gradeSpeakingSession()" id="sp-grade-btn" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Finish &amp; Grade Speaking</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3-Part Step Indicator -->
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100">
+                    <button onclick="jumpSpeakingPart(1)" id="sp-step-1" class="sp-step-btn p-2.5 rounded-xl border bg-slate-900 text-white border-slate-900 text-left transition cursor-pointer">
+                        <div class="text-[10px] font-bold uppercase opacity-80">Part 1 (4–5 mins)</div>
+                        <div class="text-xs font-bold truncate">Introduction &amp; Interview</div>
+                    </button>
+                    <button onclick="jumpSpeakingPart(2)" id="sp-step-2" class="sp-step-btn p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Part 2 (3–4 mins)</div>
+                        <div class="text-xs font-bold truncate">Individual Long Turn (Cue Card)</div>
+                    </button>
+                    <button onclick="jumpSpeakingPart(3)" id="sp-step-3" class="sp-step-btn p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Part 3 (4–5 mins)</div>
+                        <div class="text-xs font-bold truncate">Two-Way Abstract Discussion</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Speaking Stage Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: AI Examiner Avatar, Current Question / Cue Card & Mic Controls (7 cols) -->
+                <div class="lg:col-span-7 space-y-4">
+                    
+                    <!-- AI Examiner Card -->
+                    <div class="bg-ielts-navy text-white rounded-2xl p-6 shadow-md border border-slate-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 font-display font-bold">
+                                    EX
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-amber-400 uppercase tracking-wider" id="sp-current-part-label">Part 1 — Examiner Question 1 of 3</div>
+                                    <div class="text-sm font-bold text-white">Dr. Eleanor Vance (Certified IELTS Examiner)</div>
+                                </div>
+                            </div>
+                            <button onclick="speakCurrentExaminerPrompt()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Replay Examiner Voice">
+                                <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+                                <span>Hear Question</span>
+                            </button>
+                        </div>
+
+                        <!-- Examiner Prompt Box -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-4">
+                            <p id="sp-examiner-question" class="font-serif text-base sm:text-lg text-white leading-relaxed">
+                                "Good morning. My name is Eleanor Vance. Let's talk about your hometown or the area where you live now. What do you enjoy most about living there?"
+                            </p>
+                        </div>
+
+                        <!-- Part 2 Cue Card (Visible only during Part 2) -->
+                        <div id="sp-cue-card" class="hidden bg-amber-50 text-slate-900 rounded-xl p-5 border-2 border-amber-300 space-y-3">
+                            <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Official Candidate Task Card (Part 2)</span>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="startPart2PrepTimer()" id="sp-p2-prep-btn" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg cursor-pointer">
+                                        1-Min Prep Timer
+                                    </button>
+                                    <span id="sp-p2-timer" class="font-mono text-xs font-extrabold text-amber-950 bg-amber-200 px-2 py-1 rounded">01:00</span>
+                                </div>
+                            </div>
+                            <p id="sp-cue-topic" class="font-serif font-bold text-base text-slate-900">
+                                Describe a skill you learned outside of school or university that has been useful to you.
+                            </p>
+                            <ul id="sp-cue-bullets" class="list-disc pl-5 text-xs sm:text-sm text-slate-700 space-y-1">
+                                <li>what the skill is</li>
+                                <li>when and how you learned it</li>
+                                <li>how difficult it was to master</li>
+                                <li>and explain why this skill has been useful in your life.</li>
+                            </ul>
+                            <div>
+                                <label class="block text-[10px] font-bold uppercase text-amber-800 mb-1">1-Minute Preparation Notes (Optional)</label>
+                                <input type="text" id="sp-p2-notes" placeholder="Jot down keywords quickly..." class="w-full px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-xs text-slate-800 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Candidate Microphone & Response Box -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Spoken Response</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleSpeechRecognition()" id="sp-mic-btn" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-ielts-crimson border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                                    <i id="sp-mic-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
+                                    <span id="sp-mic-label">Start Microphone</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea id="sp-response-input" rows="5" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 leading-relaxed focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none" placeholder="Click 'Start Microphone' to speak your answer aloud, or type your response here..."></textarea>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <span id="sp-mic-status" class="text-xs text-slate-500">Ready for your response.</span>
+                            <button onclick="submitSpeakingTurn()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-xl transition flex items-center gap-2 cursor-pointer">
+                                <span>Submit Answer &amp; Next Question</span>
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Live Interview Transcript Log (5 cols) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col max-h-[640px]">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+                        <h3 class="font-display font-bold text-slate-900 text-sm">Interview Transcript Log</h3>
+                        <span id="sp-turn-counter" class="text-xs font-semibold text-slate-500">0 Responses Recorded</span>
+                    </div>
+                    <div id="sp-transcript-log" class="flex-1 overflow-y-auto ielts-scroll space-y-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+                            Your recorded answers across Parts 1, 2, and 3 will appear here. Once you've answered at least 2–3 questions (or completed all 3 parts), click <strong>"Finish &amp; Grade Speaking"</strong> for your official Speaking Band evaluation.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Speaking Loading -->
+            <div id="sp-loading" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center">
+                <i data-lucide="loader-2" class="w-9 h-9 text-amber-500 mx-auto mb-3 animate-spin"></i>
+                <h3 class="font-display text-lg font-bold text-slate-900">Senior Speaking Examiner Evaluating Transcript...</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Assessing Fluency &amp; Coherence, Lexical Resource, Grammatical Range, and Pronunciation pacing.</p>
+            </div>
+
+            <!-- Speaking Results Report -->
+            <div id="sp-results" class="hidden space-y-6">
+                <div class="bg-ielts-navy text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                    <div class="text-center bg-white/10 border border-white/15 rounded-2xl p-5 w-44 flex-shrink-0">
+                        <div class="text-xs font-bold uppercase tracking-widest text-amber-400">Speaking Band</div>
+                        <div id="sp-res-band" class="font-mono text-5xl font-extrabold my-1">7.5</div>
+                        <div id="sp-res-cefr" class="text-xs font-bold text-emerald-300">CEFR C1</div>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <h3 class="font-display text-xl font-bold mb-1">Official Speaking Examiner Verdict</h3>
+                        <p id="sp-res-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+                    <button onclick="switchMainView('dashboard')" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
+                        View Overall Band
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Fluency &amp; Coherence</h4>
+                            <span id="sp-c1-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.5</span>
+                        </div>
+                        <p id="sp-c1-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Lexical Resource</h4>
+                            <span id="sp-c2-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.5</span>
+                        </div>
+                        <p id="sp-c2-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Grammatical Range &amp; Accuracy</h4>
+                            <span id="sp-c3-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.0</span>
+                        </div>
+                        <p id="sp-c3-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-display font-bold text-slate-900">Pronunciation &amp; Intelligibility</h4>
+                            <span id="sp-c4-score" class="font-mono font-bold px-3 py-1 rounded-lg bg-slate-900 text-white">7.5</span>
+                        </div>
+                        <p id="sp-c4-fb" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-3">
+                    <h4 class="font-display font-bold text-slate-900">Band 9.0 Spoken Response Upgrades</h4>
+                    <div id="sp-res-upgrades" class="space-y-3"></div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div><strong>IELTS Studio AI</strong> &bull; Official Computer-Delivered Listening, Reading, Writing &amp; Speaking Portal</div>
+            <div>Calibrated to British Council / IDP 0.0–9.0 Band Descriptors</div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- UNIFIED APPLICATION JAVASCRIPT ENGINE                                 -->
+    <!-- ===================================================================== -->
+    <script>
+        // ==========================================
+        // 1. GLOBAL PORTAL STATE & STORAGE
+        // ==========================================
+        const portal = {
+            activeView: 'dashboard',
+            track: 'academic', // 'academic' | 'general'
+            scores: {
+                listening: null,
+                reading: null,
+                writing: null,
+                speaking: null
+            },
+            history: []
+        };
+
+        function loadPortalStorage() {
+            try {
+                const savedScores = JSON.parse(localStorage.getItem('ielts_studio_scores'));
+                if (savedScores) portal.scores = { ...portal.scores, ...savedScores };
+                const savedHist = JSON.parse(localStorage.getItem('ielts_studio_history'));
+                if (Array.isArray(savedHist)) portal.history = savedHist;
+            } catch (e) { /* ignore corrupt storage */ }
+            updateApiStatusBadge();
+            refreshDashboardUI();
+        }
+
+        function recordModuleScore(moduleName, bandScore, topicLabel, rawDetail) {
+            const numericBand = Number(bandScore);
+            portal.scores[moduleName] = numericBand;
+            portal.history.unshift({
+                date: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                module: moduleName.charAt(0).toUpperCase() + moduleName.slice(1),
+                topic: topicLabel,
+                detail: rawDetail,
+                band: numericBand.toFixed(1)
+            });
+            if (portal.history.length > 20) portal.history.pop();
+
+            localStorage.setItem('ielts_studio_scores', JSON.stringify(portal.scores));
+            localStorage.setItem('ielts_studio_history', JSON.stringify(portal.history));
+            refreshDashboardUI();
+        }
+
+        function clearAllHistory() {
+            portal.scores = { listening: null, reading: null, writing: null, speaking: null };
+            portal.history = [];
+            localStorage.removeItem('ielts_studio_scores');
+            localStorage.removeItem('ielts_studio_history');
+            refreshDashboardUI();
+            showToast('All saved scores and test history cleared.', 'info');
+        }
+
+        function calculateOfficialOverallBand(scoresArr) {
+            // Official IELTS Rounding Rule: average of 4 skills; .25 rounds up to .5, .75 rounds up to next whole band
+            const valid = scoresArr.filter(s => typeof s === 'number' && !isNaN(s));
+            if (valid.length === 0) return null;
+            const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
+            const whole = Math.floor(avg);
+            const frac = avg - whole;
+            if (frac < 0.25) return whole;
+            if (frac < 0.75) return whole + 0.5;
+            return whole + 1.0;
+        }
+
+        function refreshDashboardUI() {
+            const modules = ['listening', 'reading', 'writing', 'speaking'];
+            modules.forEach(m => {
+                const val = portal.scores[m];
+                const dashScoreEl = document.getElementById(`dash-score-${m}`);
+                const dashBarEl = document.getElementById(`dash-bar-${m}`);
+                const cardBadgeEl = document.getElementById(`card-band-${m}`);
+                const navBadgeEl = document.getElementById(`nav-badge-${m}`);
+
+                if (typeof val === 'number') {
+                    const fmt = val.toFixed(1);
+                    dashScoreEl.textContent = `Band ${fmt}`;
+                    dashBarEl.style.width = `${(val / 9) * 100}%`;
+                    cardBadgeEl.textContent = `Band ${fmt}`;
+                    cardBadgeEl.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+                    navBadgeEl.textContent = fmt;
+                    navBadgeEl.classList.remove('hidden');
+                } else {
+                    dashScoreEl.textContent = '—';
+                    dashBarEl.style.width = '0%';
+                    cardBadgeEl.textContent = 'Not Taken';
+                    cardBadgeEl.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600';
+                    navBadgeEl.classList.add('hidden');
+                }
+            });
+
+            const allFour = [portal.scores.listening, portal.scores.reading, portal.scores.writing, portal.scores.speaking];
+            const overall = calculateOfficialOverallBand(allFour);
+            const completedCount = allFour.filter(v => typeof v === 'number').length;
+
+            const overallEl = document.getElementById('dash-overall-band');
+            const cefrEl = document.getElementById('dash-cefr-badge');
+            const noteEl = document.getElementById('dash-overall-note');
+
+            if (overall !== null) {
+                overallEl.textContent = overall.toFixed(1);
+                const cefr = overall >= 8.5 ? 'CEFR C2 Mastery' : overall >= 7.0 ? 'CEFR C1 Proficient' : overall >= 5.5 ? 'CEFR B2 Independent' : 'CEFR B1 Developing';
+                cefrEl.textContent = cefr;
+                cefrEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                noteEl.textContent = completedCount === 4
+                    ? `Official 4-Skill Overall Band calculated from Listening, Reading, Writing, and Speaking using standard .25/.75 rounding.`
+                    : `Provisional average based on ${completedCount} of 4 completed modules. Complete the remaining ${4 - completedCount} module(s) for your full TRF score.`;
+            } else {
+                overallEl.textContent = '—';
+                cefrEl.textContent = 'Awaiting Scores';
+                cefrEl.className = 'px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-slate-200 border border-white/15';
+            }
+
+            // Populate History Table
+            const tbody = document.getElementById('history-table-body');
+            if (portal.history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No completed tests recorded yet. Complete any module above to populate your official score history.</td></tr>`;
+            } else {
+                tbody.innerHTML = portal.history.map(item => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(item.date)}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(item.module)}</td>
+                        <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.topic)}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${escapeHtml(item.detail)}</td>
+                        <td class="py-2.5 px-3 text-right"><span class="font-mono font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">${escapeHtml(item.band)}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // ==========================================
+        // 2. NAVIGATION, MODALS & GEMINI API HELPER
+        // ==========================================
+        function switchMainView(viewName) {
+            portal.activeView = viewName;
+            ['dashboard', 'listening', 'reading', 'writing', 'speaking'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${v}`);
+                if (btn) btn.className = 'main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition flex items-center gap-1.5 cursor-pointer';
+                const mbtn = document.getElementById(`mnav-${v}`);
+                if (mbtn) mbtn.className = 'mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 text-center whitespace-nowrap';
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            if (activeBtn) activeBtn.className = 'main-nav-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-ielts-navy text-white shadow-xs cursor-pointer';
+            const activeMBtn = document.getElementById(`mnav-${viewName}`);
+            if (activeMBtn) activeMBtn.className = 'mnav-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-ielts-navy text-white text-center whitespace-nowrap';
+
+            // Stop audio if navigating away from Listening
+            if (viewName !== 'listening') stopListeningAudio();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function setGlobalTrack(track) {
+            portal.track = track;
+            const acBtn = document.getElementById('track-btn-academic');
+            const gtBtn = document.getElementById('track-btn-general');
+            if (track === 'academic') {
+                acBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+                gtBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 transition cursor-pointer';
+                selectReadingModule('acad_p1');
+                selectWritingTask('task2');
+            } else {
+                gtBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+                acBtn.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 transition cursor-pointer';
+                selectReadingModule('gt_sec3');
+                selectWritingTask('general_task1');
+            }
+            showToast(`Switched global track to IELTS ${track === 'academic' ? 'Academic' : 'General Training'}.`, 'info');
+        }
+
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        function updateApiStatusBadge() {
+            const key = localStorage.getItem('ielts_gemini_api_key');
+            const btn = document.getElementById('api-status-btn');
+            const dot = document.getElementById('api-status-dot');
+            const txt = document.getElementById('api-status-text');
+            if (key) {
+                document.getElementById('api-key-input').value = key;
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                txt.textContent = 'API Connected';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                txt.textContent = 'Add API Key';
+            }
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('api-key-input').value.trim();
+            if (val) {
+                localStorage.setItem('ielts_gemini_api_key', val);
+                showToast('Gemini API key saved! AI test generation and grading are active.', 'success');
+            }
+            updateApiStatusBadge();
+            toggleModal('api-modal');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('ielts_gemini_api_key');
+            document.getElementById('api-key-input').value = '';
+            updateApiStatusBadge();
+            toggleModal('api-modal');
+            showToast('Custom API key removed.', 'info');
+        }
+
+        function showToast(msg, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            msgEl.textContent = msg;
+            banner.classList.remove('hidden');
+
+            if (type === 'error') {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.className = 'w-5 h-5 text-rose-400 mt-0.5 flex-shrink-0';
+            } else if (type === 'success') {
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+                iconEl.className = 'w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0';
+            } else {
+                iconEl.setAttribute('data-lucide', 'info');
+                iconEl.className = 'w-5 h-5 text-sky-400 mt-0.5 flex-shrink-0';
+            }
+            lucide.createIcons();
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 5000);
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        async function callGeminiAPI(payload) {
+            const customKey = localStorage.getItem('ielts_gemini_api_key') || "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${customKey}`;
+            let delay = 1000;
+            for (let i = 0; i < 4; i++) {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response from Gemini API.');
+                    return JSON.parse(text);
+                }
+                if (res.status === 429 || res.status >= 500) {
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                    continue;
+                }
+                throw new Error(`HTTP ${res.status}`);
+            }
+            throw new Error('Gemini API request failed after retries.');
+        }
+
+        // ==========================================
+        // 3. LISTENING MODULE ENGINE
+        // ==========================================
+        const lsState = {
+            part: 1,
+            examMode: false,
+            hasPlayedOnce: false,
+            isPlaying: false,
+            isPaused: false,
+            lineIndex: 0,
+            rate: 1.0,
+            prepTimer: null,
+            answers: {},
+            test: null
+        };
+
+        const sampleListeningTest = {
+            part: 1,
+            title: "Harbourview Community Wellness & Sports Centre",
+            context: "You will hear a telephone conversation between a membership coordinator at a community sports centre and a woman enquiring about joining.",
+            speakers: [
+                { name: "Liam", gender: "male", accent: "British RP" },
+                { name: "Hannah", gender: "female", accent: "Australian" }
+            ],
+            script: [
+                { speaker: "Liam", text: "Good morning, Harbourview Community Wellness and Sports Centre, Liam speaking. How can I help?", cueQuestion: null },
+                { speaker: "Hannah", text: "Hi Liam. I'd like to enquire about taking out a gym and swimming membership. Could you register my details?", cueQuestion: null },
+                { speaker: "Liam", text: "Of course! May I take your full name first?", cueQuestion: null },
+                { speaker: "Hannah", text: "Yes, it's Hannah Kowalski. That's K-O-W-A-L-S-K-I.", cueQuestion: 1 },
+                { speaker: "Liam", text: "Thank you, Hannah. And what is your new residential address?", cueQuestion: null },
+                { speaker: "Hannah", text: "I'm in a hotel right now, so please send the pack to 48 Marine Parade.", cueQuestion: 2 },
+                { speaker: "Liam", text: "Got it. Now, our Silver gym package is £38 a month, while our Gold package with unlimited pool access was £55 last year, though it's currently £49 a month on promotion.", cueQuestion: 3 },
+                { speaker: "Hannah", text: "£49 a month sounds ideal. Is there a joining fee?", cueQuestion: null },
+                { speaker: "Liam", text: "We waive the £25 admin charge this week. You just pay a refundable £10 deposit for your electronic wristband.", cueQuestion: 4 },
+                { speaker: "Hannah", text: "Wonderful. Do you have beginner studio classes?", cueQuestion: null },
+                { speaker: "Liam", text: "Yes, beginner yoga runs Tuesday evenings at 6:30, and pilates is Thursday mornings.", cueQuestion: 5 },
+                { speaker: "Hannah", text: "I work Thursday mornings, so Tuesday evening yoga would be perfect.", cueQuestion: 5 },
+                { speaker: "Liam", text: "Great. For your fitness induction, Saturday morning is full, so I can offer Saturday at 2:15 PM or Sunday at 10:30 AM.", cueQuestion: 6 },
+                { speaker: "Hannah", text: "Let's book Saturday at 2:15 PM please.", cueQuestion: 6 },
+                { speaker: "Liam", text: "Booked! Just remember to bring a padlock for the lockers. Also, member parking behind the building is free for up to three hours.", cueQuestion: 7 },
+                { speaker: "Hannah", text: "Three hours free parking is very handy. Oh, and I heard about your centre from a poster at the train station!", cueQuestion: 8 },
+                { speaker: "Liam", text: "Fantastic! Finally, what is the best mobile number to reach you on?", cueQuestion: null },
+                { speaker: "Hannah", text: "It's 07700 900482.", cueQuestion: 9 },
+                { speaker: "Liam", text: "And do you have any medical conditions our coach should note before Saturday?", cueQuestion: null },
+                { speaker: "Hannah", text: "Only a mild peanut allergy, nothing affecting exercise.", cueQuestion: 10 }
+            ],
+            questionGroups: [
+                {
+                    instruction: "Questions 1–10: Complete the notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.",
+                    type: "completion",
+                    questions: [
+                        { id: 1, prompt: "Applicant Surname: Hannah ________", answer: "Kowalski", acceptableAnswers: ["Kowalski"], wordLimit: 2, distractorExplanation: "Spelled aloud letter-by-letter: K-O-W-A-L-S-K-I." },
+                        { id: 2, prompt: "New Address: 48 ________", answer: "Marine Parade", acceptableAnswers: ["Marine Parade"], wordLimit: 2, distractorExplanation: "She mentions staying at a hotel first (distractor) before giving 48 Marine Parade." },
+                        { id: 3, prompt: "Gold Package Promotional Fee: £________ per month", answer: "49", acceptableAnswers: ["49"], wordLimit: 2, distractorExplanation: "Distractors: £38 (Silver) and £55 (last year's price) before stating £49." },
+                        { id: 4, prompt: "Refundable Wristband Deposit: £________", answer: "10", acceptableAnswers: ["10"], wordLimit: 2, distractorExplanation: "£25 is the waived admin charge; £10 is the wristband deposit." },
+                        { id: 5, prompt: "Chosen Studio Class: (beginner) ________", answer: "yoga", acceptableAnswers: ["yoga", "beginner yoga"], wordLimit: 2, distractorExplanation: "Pilates on Thursday morning is rejected due to work; she selects yoga." },
+                        { id: 6, prompt: "Induction Appointment: Saturday at ________ PM", answer: "2:15", acceptableAnswers: ["2:15", "2.15"], wordLimit: 2, distractorExplanation: "Saturday morning is full and Sunday 10:30 AM is declined in favor of Saturday 2:15 PM." },
+                        { id: 7, prompt: "Item needed for lockers: (a) ________", answer: "padlock", acceptableAnswers: ["padlock", "a padlock"], wordLimit: 2, distractorExplanation: "Liam reminds her to bring a padlock for the lockers." },
+                        { id: 8, prompt: "How applicant heard about centre: saw (a) ________ at station", answer: "poster", acceptableAnswers: ["poster", "a poster"], wordLimit: 2, distractorExplanation: "She saw a poster at the train station." },
+                        { id: 9, prompt: "Contact Mobile Number: ________", answer: "07700 900482", acceptableAnswers: ["07700 900482", "07700900482"], wordLimit: 2, distractorExplanation: "Confirmed clearly as 07700 900482." },
+                        { id: 10, prompt: "Noted Medical Condition: mild ________ allergy", answer: "peanut", acceptableAnswers: ["peanut"], wordLimit: 2, distractorExplanation: "She mentions a mild peanut allergy." }
+                    ]
+                }
+            ]
+        };
+
+        function selectListeningPart(p) {
+            lsState.part = p;
+            document.querySelectorAll('.ls-part-btn').forEach(b => b.className = 'ls-part-btn px-3 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer');
+            document.getElementById(`ls-part-${p}`).className = 'ls-part-btn px-3 py-2.5 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition cursor-pointer';
+        }
+
+        function toggleListeningExamMode() {
+            lsState.examMode = !lsState.examMode;
+            const btn = document.getElementById('ls-exam-mode-btn');
+            const lbl = document.getElementById('ls-exam-label');
+            if (lsState.examMode) {
+                btn.className = 'text-xs font-bold px-2.5 py-1 rounded-lg border bg-rose-50 text-ielts-crimson border-rose-200 transition flex items-center gap-1.5 cursor-pointer';
+                lbl.textContent = 'Official Exam Mode (Play Once)';
+                showToast('Official Exam Mode active: audio plays once without pausing or scrubbing.', 'info');
+            } else {
+                btn.className = 'text-xs font-bold px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200 transition flex items-center gap-1.5 cursor-pointer';
+                lbl.textContent = 'Practice Mode (Replay OK)';
+            }
+        }
+
+        function loadListeningTest(data) {
+            lsState.test = data;
+            lsState.answers = {};
+            lsState.hasPlayedOnce = false;
+            lsState.lineIndex = 0;
+            stopListeningAudio();
+
+            document.getElementById('ls-part-badge').textContent = `PART ${data.part}`;
+            document.getElementById('ls-test-title').textContent = data.title;
+            document.getElementById('ls-context').textContent = data.context;
+            updateListeningProgressUI(0);
+
+            const container = document.getElementById('ls-questions-container');
+            container.innerHTML = '';
+
+            data.questionGroups.forEach(group => {
+                const gDiv = document.createElement('div');
+                gDiv.className = 'space-y-3';
+                gDiv.innerHTML = `<div class="bg-slate-100 border border-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-800">${escapeHtml(group.instruction)}</div>`;
+
+                group.questions.forEach(q => {
+                    const qDiv = document.createElement('div');
+                    qDiv.id = `ls-q-${q.id}`;
+                    qDiv.className = 'p-3.5 rounded-xl border border-slate-200 bg-white';
+
+                    if (group.type === 'mcq' && q.options && q.options.length > 0) {
+                        const opts = q.options.map((o, idx) => {
+                            const letter = ['A', 'B', 'C'][idx] || o.charAt(0);
+                            const txt = o.replace(/^[A-C][\.\)]\s*/i, '');
+                            return `<label class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                                <input type="radio" name="ls_q_${q.id}" value="${letter}" onchange="recordListeningAnswer(${q.id}, '${letter}')">
+                                <span><strong>${letter}.</strong> ${escapeHtml(txt)}</span>
+                            </label>`;
+                        }).join('');
+                        qDiv.innerHTML = `<div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span>
+                            <div class="flex-1 space-y-1.5"><div class="text-sm font-semibold">${escapeHtml(q.prompt)}</div>${opts}</div>
+                        </div>`;
+                    } else {
+                        const inp = `<input type="text" oninput="recordListeningAnswer(${q.id}, this.value)" placeholder="Answer..." class="mx-1 px-2.5 py-1 w-40 sm:w-48 bg-slate-50 border-b-2 border-slate-400 focus:border-slate-900 focus:bg-white text-sm font-bold text-slate-900 outline-none rounded-t">`;
+                        const promptHtml = escapeHtml(q.prompt).includes('________')
+                            ? escapeHtml(q.prompt).replace('________', inp)
+                            : `${escapeHtml(q.prompt)} ${inp}`;
+                        qDiv.innerHTML = `<div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span>
+                            <div class="flex-1 text-sm text-slate-800 leading-loose">${promptHtml}</div>
+                        </div>`;
+                    }
+                    gDiv.appendChild(qDiv);
+                });
+                container.appendChild(gDiv);
+            });
+
+            renderListeningPalette();
+        }
+
+        function recordListeningAnswer(qId, val) {
+            const v = (val || '').trim();
+            if (v) lsState.answers[qId] = v;
+            else delete lsState.answers[qId];
+            renderListeningPalette();
+        }
+
+        function renderListeningPalette() {
+            const pal = document.getElementById('ls-palette');
+            pal.innerHTML = '';
+            const qs = lsState.test.questionGroups.flatMap(g => g.questions);
+            document.getElementById('ls-answered-count').textContent = `${Object.keys(lsState.answers).length} / ${qs.length}`;
+            qs.forEach(q => {
+                const done = Boolean(lsState.answers[q.id]);
+                const btn = document.createElement('button');
+                btn.textContent = q.id;
+                btn.onclick = () => document.getElementById(`ls-q-${q.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                btn.className = done
+                    ? 'py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer'
+                    : 'py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+                pal.appendChild(btn);
+            });
+        }
+
+        function updateListeningProgressUI(idx) {
+            if (!lsState.test) return;
+            const total = lsState.test.script.length;
+            const ratio = total > 0 ? Math.min(1, idx / total) : 0;
+            const totalSec = Math.max(10, Math.round((lsState.test.script.reduce((s, l) => s + l.text.split(/\s+/).length, 0) / 2.4) / lsState.rate));
+            const elapsed = Math.round(totalSec * ratio);
+            const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            document.getElementById('ls-progress-bar').style.width = `${Math.round(ratio * 100)}%`;
+            document.getElementById('ls-time-display').textContent = `${fmt(elapsed)} / ${fmt(totalSec)}`;
+        }
+
+        function startListeningPrep() {
+            if (lsState.isPlaying) return;
+            if (lsState.prepTimer) {
+                clearInterval(lsState.prepTimer);
+                lsState.prepTimer = null;
+                document.getElementById('ls-prep-label').textContent = '30s Prep';
+                return;
+            }
+            let sec = 30;
+            document.getElementById('ls-prep-label').textContent = `Prep: ${sec}s`;
+            showToast('30-second official reading time started. Review the questions before audio begins.', 'info');
+            lsState.prepTimer = setInterval(() => {
+                sec--;
+                if (sec > 0) {
+                    document.getElementById('ls-prep-label').textContent = `Prep: ${sec}s`;
+                } else {
+                    clearInterval(lsState.prepTimer);
+                    lsState.prepTimer = null;
+                    document.getElementById('ls-prep-label').textContent = '30s Prep';
+                    toggleListeningAudio();
+                }
+            }, 1000);
+        }
+
+        function toggleListeningAudio() {
+            if (!lsState.test) return;
+            if (lsState.prepTimer) { clearInterval(lsState.prepTimer); lsState.prepTimer = null; document.getElementById('ls-prep-label').textContent = '30s Prep'; }
+            if (typeof speechSynthesis === 'undefined') {
+                showToast('Web Speech synthesis not supported in this browser.', 'error');
+                return;
+            }
+            if (lsState.examMode && lsState.hasPlayedOnce && !lsState.isPlaying) {
+                showToast('Official Exam Mode: recording plays once only.', 'error');
+                return;
+            }
+            if (lsState.isPlaying && !lsState.isPaused) {
+                if (lsState.examMode) { showToast('Pausing disabled in Exam Mode.', 'error'); return; }
+                speechSynthesis.pause();
+                lsState.isPaused = true;
+                document.getElementById('ls-visualizer').classList.add('hidden');
+                document.getElementById('ls-play-icon').setAttribute('data-lucide', 'play');
+                lucide.createIcons();
+                return;
+            }
+            if (lsState.isPlaying && lsState.isPaused) {
+                speechSynthesis.resume();
+                lsState.isPaused = false;
+                document.getElementById('ls-visualizer').classList.remove('hidden');
+                document.getElementById('ls-visualizer').classList.add('flex');
+                document.getElementById('ls-play-icon').setAttribute('data-lucide', 'pause');
+                lucide.createIcons();
+                return;
+            }
+            lsState.isPlaying = true;
+            lsState.isPaused = false;
+            lsState.hasPlayedOnce = true;
+            document.getElementById('ls-visualizer').classList.remove('hidden');
+            document.getElementById('ls-visualizer').classList.add('flex');
+            document.getElementById('ls-play-icon').setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+            speakListeningLine(lsState.lineIndex);
+        }
+
+        function speakListeningLine(idx) {
+            const script = lsState.test.script;
+            if (!lsState.isPlaying || idx >= script.length) {
+                stopListeningAudio();
+                updateListeningProgressUI(script.length);
+                document.getElementById('ls-speaker-badge').textContent = 'Recording finished';
+                return;
+            }
+            lsState.lineIndex = idx;
+            const line = script[idx];
+            updateListeningProgressUI(idx + 0.5);
+            document.getElementById('ls-speaker-badge').textContent = line.speaker;
+            document.getElementById('ls-status-text').textContent = 'Playing IELTS Audio...';
+
+            const utter = new SpeechSynthesisUtterance(line.text);
+            const spkIdx = lsState.test.speakers.findIndex(s => s.name === line.speaker);
+            const spkObj = lsState.test.speakers[spkIdx >= 0 ? spkIdx : 0] || { gender: 'male' };
+            const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+            if (voices.length > 0) {
+                utter.voice = voices[(spkIdx >= 0 ? spkIdx : idx) % voices.length];
+            }
+            utter.pitch = spkObj.gender === 'female' ? 1.12 : 0.94;
+            utter.rate = lsState.rate;
+            utter.onend = () => { if (lsState.isPlaying && !lsState.isPaused) setTimeout(() => speakListeningLine(idx + 1), 300); };
+            utter.onerror = () => stopListeningAudio();
+            speechSynthesis.speak(utter);
+        }
+
+        function scrubListeningAudio(e) {
+            if (lsState.examMode) { showToast('Scrubbing disabled in Exam Mode.', 'error'); return; }
+            const rect = document.getElementById('ls-scrubber').getBoundingClientRect();
+            const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const target = Math.min(lsState.test.script.length - 1, Math.floor(pct * lsState.test.script.length));
+            const wasPlaying = lsState.isPlaying && !lsState.isPaused;
+            speechSynthesis.cancel();
+            lsState.lineIndex = target;
+            updateListeningProgressUI(target);
+            if (wasPlaying) { lsState.isPlaying = true; lsState.isPaused = false; speakListeningLine(target); }
+        }
+
+        function restartListeningAudio() {
+            if (lsState.examMode) { showToast('Restart disabled in Exam Mode.', 'error'); return; }
+            stopListeningAudio();
+            lsState.lineIndex = 0;
+            updateListeningProgressUI(0);
+            document.getElementById('ls-speaker-badge').textContent = 'Ready to play';
+        }
+
+        function stopListeningAudio() {
+            if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+            lsState.isPlaying = false;
+            lsState.isPaused = false;
+            document.getElementById('ls-visualizer').classList.add('hidden');
+            document.getElementById('ls-play-icon').setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+        }
+
+        function changeListeningSpeed() {
+            lsState.rate = parseFloat(document.getElementById('ls-speed-select').value);
+            updateListeningProgressUI(lsState.lineIndex);
+        }
+
+        async function generateListeningTest() {
+            stopListeningAudio();
+            document.getElementById('ls-loading').classList.remove('hidden');
+            document.getElementById('ls-workspace').classList.add('hidden');
+            document.getElementById('ls-results').classList.add('hidden');
+
+            const partPrompts = {
+                1: "Part 1 everyday social dialogue (form/note completion with names, numbers, dates, prices, and self-correction distractors).",
+                2: "Part 2 everyday monologue (tour/facility orientation with MCQ A/B/C and note completion).",
+                3: "Part 3 academic seminar between 2 students and a tutor (MCQ A/B/C and note completion).",
+                4: "Part 4 academic university lecture monologue (note/table completion with academic vocabulary)."
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: `Generate an authentic 10-question IELTS Listening ${partPrompts[lsState.part]} with 16-22 natural dialogue lines.` }] }],
+                systemInstruction: { parts: [{ text: "You are a Cambridge IELTS Listening Test Writer. Output valid JSON matching the schema. Embed classic IELTS self-correction distractors and tag each script line that reveals an answer with cueQuestion (1-10 or null)." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            part: { type: "INTEGER" },
+                            title: { type: "STRING" },
+                            context: { type: "STRING" },
+                            speakers: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: { name: { type: "STRING" }, gender: { type: "STRING" }, accent: { type: "STRING" } },
+                                    required: ["name", "gender", "accent"]
+                                }
+                            },
+                            script: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: { speaker: { type: "STRING" }, text: { type: "STRING" }, cueQuestion: { type: "INTEGER", nullable: true } },
+                                    required: ["speaker", "text"]
+                                }
+                            },
+                            questionGroups: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        instruction: { type: "STRING" },
+                                        type: { type: "STRING", description: "'completion' or 'mcq'" },
+                                        questions: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    id: { type: "INTEGER" },
+                                                    prompt: { type: "STRING" },
+                                                    options: { type: "ARRAY", nullable: true, items: { type: "STRING" } },
+                                                    answer: { type: "STRING" },
+                                                    acceptableAnswers: { type: "ARRAY", items: { type: "STRING" } },
+                                                    wordLimit: { type: "INTEGER" },
+                                                    distractorExplanation: { type: "STRING" }
+                                                },
+                                                required: ["id", "prompt", "answer", "acceptableAnswers", "wordLimit", "distractorExplanation"]
+                                            }
+                                        }
+                                    },
+                                    required: ["instruction", "type", "questions"]
+                                }
+                            }
+                        },
+                        required: ["part", "title", "context", "speakers", "script", "questionGroups"]
+                    }
+                }
+            };
+
+            try {
+                const test = await callGeminiAPI(payload);
+                test.part = lsState.part;
+                loadListeningTest(test);
+                showToast(`New Part ${lsState.part} Listening Test generated!`, 'success');
+            } catch (e) {
+                showToast('Could not generate new test. Add your Gemini API key in API Settings.', 'error');
+            } finally {
+                document.getElementById('ls-loading').classList.add('hidden');
+                document.getElementById('ls-workspace').classList.remove('hidden');
+            }
+        }
+
+        function gradeListeningTest() {
+            stopListeningAudio();
+            const qs = lsState.test.questionGroups.flatMap(g => g.questions.map(q => ({ ...q, gType: g.type })));
+            let correct = 0;
+            const breakdown = document.getElementById('ls-res-breakdown');
+            breakdown.innerHTML = '';
+
+            const norm = s => (s || '').toLowerCase().trim().replace(/^(a|an|the)\s+/i, '').replace(/[.,!?()]/g, '').replace(/\s+/g, ' ');
+
+            qs.forEach(q => {
+                const user = (lsState.answers[q.id] || '').trim();
+                const tooLong = q.gType === 'completion' && user.split(/\s+/).filter(Boolean).length > (q.wordLimit || 2);
+                const accList = [q.answer, ...(q.acceptableAnswers || [])];
+                const ok = user && !tooLong && accList.some(a => norm(a) === norm(user));
+                if (ok) correct++;
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border text-xs sm:text-sm space-y-1.5 ${ok ? 'bg-emerald-50/50 border-emerald-200' : 'bg-rose-50/50 border-rose-200'}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold">Q${q.id}: ${ok ? '<span class="text-emerald-700">Correct</span>' : '<span class="text-ielts-crimson">Incorrect</span>'}</span>
+                        <button onclick="highlightListeningCue(${q.id})" class="px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">Show in Transcript</button>
+                    </div>
+                    <div>Your Answer: <strong>${escapeHtml(user || 'Blank')}</strong> &bull; Key: <strong class="text-emerald-800">${escapeHtml(q.answer)}</strong></div>
+                    <p class="text-xs text-slate-600">${escapeHtml(q.distractorExplanation)}</p>
+                `;
+                breakdown.appendChild(card);
+            });
+
+            // Official IELTS Listening Raw-to-Band Conversion (scaled from 10 to 40)
+            const raw40 = Math.round((correct / qs.length) * 40);
+            let band = 4.0;
+            if (raw40 >= 39) band = 9.0; else if (raw40 >= 37) band = 8.5; else if (raw40 >= 35) band = 8.0;
+            else if (raw40 >= 32) band = 7.5; else if (raw40 >= 30) band = 7.0; else if (raw40 >= 26) band = 6.5;
+            else if (raw40 >= 23) band = 6.0; else if (raw40 >= 18) band = 5.5; else if (raw40 >= 16) band = 5.0;
+
+            document.getElementById('ls-res-band').textContent = band.toFixed(1);
+            document.getElementById('ls-res-raw').textContent = `${correct} / ${qs.length} Correct (${raw40}/40 eq.)`;
+            document.getElementById('ls-res-summary').textContent = `You scored ${correct} out of ${qs.length} (${raw40}/40 equivalent), calibrated to IELTS Listening Band ${band.toFixed(1)}. Review the distractor traps and transcript cues below.`;
+
+            // Render Annotated Transcript
+            const tBox = document.getElementById('ls-res-transcript');
+            tBox.innerHTML = lsState.test.script.map((line, i) => `
+                <div id="ls-tline-${line.cueQuestion || 'none-' + i}" class="p-2.5 rounded-lg border ${line.cueQuestion ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50 border-slate-100'}">
+                    <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-0.5">
+                        <span>${escapeHtml(line.speaker)}</span>
+                        ${line.cueQuestion ? `<span class="px-1.5 rounded bg-amber-200 text-amber-900">Q${line.cueQuestion} Cue</span>` : ''}
+                    </div>
+                    <p class="text-slate-800">${escapeHtml(line.text)}</p>
+                </div>
+            `).join('');
+
+            recordModuleScore('listening', band, `Part ${lsState.test.part}: ${lsState.test.title}`, `${correct}/${qs.length} correct`);
+            document.getElementById('ls-results').classList.remove('hidden');
+            document.getElementById('ls-results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function highlightListeningCue(qId) {
+            const el = document.getElementById(`ls-tline-${qId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('ring-2', 'ring-emerald-500');
+                setTimeout(() => el.classList.remove('ring-2', 'ring-emerald-500'), 2500);
+            }
+        }
+
+        // ==========================================
+        // 4. READING MODULE ENGINE
+        // ==========================================
+        const rdState = {
+            module: 'acad_p1',
+            fontSize: 15,
+            answers: {},
+            test: null
+        };
+
+        const sampleReadingTest = {
+            module: "acad_p1",
+            moduleLabel: "Academic Passage 1",
+            title: "The Forgotten Chemistry of Roman Marine Concrete",
+            subtitle: "Why ancient harbours built two millennia ago grow stronger in seawater while modern structures erode within decades.",
+            paragraphs: [
+                { label: "A", text: "Along the coastlines of the Mediterranean, Roman breakwaters and piers constructed more than two thousand years ago still endure the relentless pounding of ocean waves. By contrast, modern coastal infrastructure built with Portland cement typically begins to deteriorate within fifty years. Recent mineralogical investigations using synchrotron X-ray diffraction have revealed a sophisticated chemical mechanism that actively strengthens the ancient material over time." },
+                { label: "B", text: "Modern Portland cement relies on embedding steel rebar inside concrete for tensile strength. Yet seawater inevitably seeps through microscopic cracks, corroding the steel bars. As the iron rusts, it expands to nearly four times its original volume, fracturing the surrounding concrete from within. Roman builders avoided this flaw entirely: their marine concrete contained no metal reinforcement, relying instead on massive geometric arches and mortar mixed from quicklime, seawater, and volcanic ash." },
+                { label: "C", text: "In 2017, geologist Marie Jackson analyzed drill cores extracted from ancient Roman harbours at Portus and Cosa in Italy. Under electron microscopes, the researchers observed that volcanic ash reacted with alkaline seawater to grow interlocking plates of a rare mineral called aluminous tobermorite. Remarkably, this mineral normally forms only inside active volcanoes at extreme temperatures, yet Roman engineers unintentionally triggered its crystallization at ambient ocean temperatures." },
+                { label: "D", text: "These fibrous tobermorite crystals act like microscopic stitches bridging tiny fractures before they spread. Whenever wave action creates a hairline fissure in a Roman breakwater, seawater infiltrates the gap and precipitates fresh mineral fibers that seal the crack shut. Thus, Roman marine concrete functions as a self-healing material whose structural integrity increases across centuries." },
+                { label: "E", text: "In 2023, materials scientist Admir Masic examined wall samples from Privernum. Earlier scholars had noticed tiny white chunks of calcium in Roman mortar and dismissed them as evidence of sloppy mixing. Masic's team proved the opposite: those 'lime clasts' were created deliberately through hot mixing, combining quicklime with dry volcanic ash at intense heat so rainwater would later dissolve the calcium and recrystallize it as pure calcite to glue cracks." },
+                { label: "F", text: "Manufacturing Portland cement currently accounts for roughly eight percent of global carbon dioxide emissions. Because Roman-inspired formulations can be kiln-fired at significantly lower temperatures using abundant volcanic rock or industrial fly ash, adopting ancient chemistry could curb greenhouse gases while extending the lifespan of coastal defences against rising sea levels." }
+            ],
+            questionSets: [
+                {
+                    type: "tfng",
+                    instruction: "Questions 1–4: Do the following statements agree with the information in the Reading Passage? Choose TRUE, FALSE, or NOT GIVEN.",
+                    questions: [
+                        { id: 1, prompt: "Modern coastal structures made from Portland cement generally begin to degrade within half a century.", answer: "TRUE", acceptableAnswers: ["TRUE"], evidenceParagraph: "A", evidenceQuote: "modern coastal infrastructure built with Portland cement typically begins to deteriorate within fifty years.", explanation: "Paragraph A states modern Portland cement coastal structures deteriorate within fifty years." },
+                        { id: 2, prompt: "Roman engineers embedded bronze rods inside their harbour walls.", answer: "FALSE", acceptableAnswers: ["FALSE"], evidenceParagraph: "B", evidenceQuote: "their marine concrete contained no metal reinforcement, relying instead on massive geometric arches", explanation: "Paragraph B states Roman concrete contained no metal reinforcement." },
+                        { id: 3, prompt: "Aluminous tobermorite had never been observed outside volcanoes prior to 2017.", answer: "NOT GIVEN", acceptableAnswers: ["NOT GIVEN"], evidenceParagraph: "C", evidenceQuote: "this mineral normally forms only inside active volcanoes at extreme temperatures", explanation: "'Normally forms' does not confirm it had never been observed elsewhere before 2017." },
+                        { id: 4, prompt: "Earlier historians believed white calcium lumps in Roman mortar were caused by careless preparation.", answer: "TRUE", acceptableAnswers: ["TRUE"], evidenceParagraph: "E", evidenceQuote: "Earlier scholars had noticed tiny white chunks of calcium in Roman mortar and dismissed them as evidence of sloppy mixing.", explanation: "'Sloppy mixing' paraphrases 'careless preparation'." }
+                    ]
+                },
+                {
+                    type: "matching_info",
+                    instruction: "Questions 5–7: Which paragraph contains the following information? Select A–F.",
+                    paragraphOptions: ["A", "B", "C", "D", "E", "F"],
+                    questions: [
+                        { id: 5, prompt: "Why corroding metal causes modern concrete to split internally.", answer: "B", acceptableAnswers: ["B"], evidenceParagraph: "B", evidenceQuote: "As the iron rusts, it expands to nearly four times its original volume, fracturing the surrounding concrete from within.", explanation: "Explained in Paragraph B." },
+                        { id: 6, prompt: "The proportion of global carbon dioxide emissions caused by cement manufacturing.", answer: "F", acceptableAnswers: ["F"], evidenceParagraph: "F", evidenceQuote: "Manufacturing Portland cement currently accounts for roughly eight percent of global carbon dioxide emissions.", explanation: "Stated in Paragraph F (8%)." },
+                        { id: 7, prompt: "How microscopic mineral fibers repair cracks caused by waves.", answer: "D", acceptableAnswers: ["D"], evidenceParagraph: "D", evidenceQuote: "These fibrous tobermorite crystals act like microscopic stitches bridging tiny fractures before they spread.", explanation: "Described in Paragraph D." }
+                    ]
+                },
+                {
+                    type: "completion",
+                    instruction: "Questions 8–10: Complete the summary. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+                    wordLimit: 2,
+                    questions: [
+                        { id: 8, prompt: "Instead of metal bars, Roman piers relied on large ________ and volcanic mortar.", answer: "geometric arches", acceptableAnswers: ["geometric arches", "arches"], evidenceParagraph: "B", evidenceQuote: "relying instead on massive geometric arches and mortar", explanation: "Paragraph B: 'massive geometric arches' (2 words -> 'geometric arches')." },
+                        { id: 9, prompt: "In 2017, Marie Jackson studied ________ taken from ancient Italian harbours.", answer: "drill cores", acceptableAnswers: ["drill cores"], evidenceParagraph: "C", evidenceQuote: "In 2017, geologist Marie Jackson analyzed drill cores extracted from ancient Roman harbours", explanation: "Paragraph C: 'drill cores'." },
+                        { id: 10, prompt: "When water enters Privernum mortar cracks, calcium dissolves and forms ________ to seal them.", answer: "pure calcite", acceptableAnswers: ["pure calcite", "calcite"], evidenceParagraph: "E", evidenceQuote: "dissolve the calcium and recrystallize it as pure calcite to glue cracks.", explanation: "Paragraph E: 'pure calcite'." }
+                    ]
+                }
+            ]
+        };
+
+        function selectReadingModule(mod) {
+            rdState.module = mod;
+            document.querySelectorAll('.rd-mod-btn').forEach(b => b.className = 'rd-mod-btn px-3 py-2 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer');
+            document.getElementById(`rd-mod-${mod}`).className = 'rd-mod-btn px-3 py-2 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition cursor-pointer';
+        }
+
+        function loadReadingTest(data) {
+            rdState.test = data;
+            rdState.answers = {};
+            document.getElementById('rd-mod-badge').textContent = (data.moduleLabel || 'ACADEMIC PASSAGE 1').toUpperCase();
+            document.getElementById('rd-title').textContent = data.title;
+            document.getElementById('rd-subtitle').textContent = data.subtitle || '';
+            renderReadingParagraphs(null);
+
+            const qCont = document.getElementById('rd-questions-container');
+            qCont.innerHTML = '';
+
+            data.questionSets.forEach(set => {
+                const sDiv = document.createElement('div');
+                sDiv.className = 'space-y-3';
+                sDiv.innerHTML = `<div class="bg-slate-100 border-l-4 border-ielts-navy px-4 py-2.5 rounded-r-xl text-xs font-bold text-slate-800">${escapeHtml(set.instruction)}</div>`;
+
+                if (set.type === 'matching_headings' && set.headingsList) {
+                    sDiv.innerHTML += `<div class="bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs space-y-1">${set.headingsList.map(h => `<div>${escapeHtml(h)}</div>`).join('')}</div>`;
+                }
+
+                set.questions.forEach(q => {
+                    const card = document.createElement('div');
+                    card.id = `rd-q-${q.id}`;
+                    card.className = 'p-3.5 rounded-xl border border-slate-200 bg-white';
+
+                    if (set.type === 'tfng' || set.type === 'ynng') {
+                        const opts = set.type === 'ynng' ? ['YES', 'NO', 'NOT GIVEN'] : ['TRUE', 'FALSE', 'NOT GIVEN'];
+                        const pills = opts.map(c => `<label class="cursor-pointer"><input type="radio" name="rd_q_${q.id}" value="${c}" onchange="recordReadingAnswer(${q.id}, '${c}')" class="peer sr-only"><span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 peer-checked:bg-slate-900 peer-checked:text-white transition">${c}</span></label>`).join('');
+                        card.innerHTML = `<div class="flex items-start gap-3"><span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span><div class="flex-1 space-y-2"><p class="text-sm text-slate-800">${escapeHtml(q.prompt)}</p><div class="flex flex-wrap gap-1.5">${pills}</div></div></div>`;
+                    } else if (set.type === 'matching_info' || set.type === 'matching_headings') {
+                        const opts = set.type === 'matching_headings' ? (set.headingsList || ['i','ii','iii','iv','v','vi']).map(h => h.split('.')[0].trim()) : (set.paragraphOptions || ['A','B','C','D','E','F']);
+                        card.innerHTML = `<div class="flex items-center justify-between gap-3"><div class="flex items-start gap-3 flex-1"><span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span><p class="text-sm text-slate-800">${escapeHtml(q.prompt)}</p></div><select onchange="recordReadingAnswer(${q.id}, this.value)" class="px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold"><option value="">Select</option>${opts.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}</select></div>`;
+                    } else if (set.type === 'mcq' && q.options) {
+                        const mOpts = q.options.map((o, i) => {
+                            const l = ['A','B','C','D'][i] || o.charAt(0);
+                            return `<label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer text-xs sm:text-sm"><input type="radio" name="rd_q_${q.id}" value="${l}" onchange="recordReadingAnswer(${q.id}, '${l}')"><span><strong>${l}.</strong> ${escapeHtml(o.replace(/^[A-D][\.\)]\s*/i, ''))}</span></label>`;
+                        }).join('');
+                        card.innerHTML = `<div class="flex items-start gap-3"><span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span><div class="flex-1 space-y-1.5"><p class="text-sm font-semibold">${escapeHtml(q.prompt)}</p>${mOpts}</div></div>`;
+                    } else {
+                        const inp = `<input type="text" oninput="recordReadingAnswer(${q.id}, this.value)" placeholder="Answer..." class="mx-1 px-2.5 py-0.5 w-40 bg-slate-50 border-b-2 border-slate-400 focus:border-slate-900 text-sm font-bold outline-none">`;
+                        const pHtml = escapeHtml(q.prompt).includes('________') ? escapeHtml(q.prompt).replace('________', inp) : `${escapeHtml(q.prompt)} ${inp}`;
+                        card.innerHTML = `<div class="flex items-center gap-3"><span class="w-6 h-6 rounded-md bg-slate-900 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">${q.id}</span><div class="flex-1 text-sm leading-loose">${pHtml}</div></div>`;
+                    }
+                    sDiv.appendChild(card);
+                });
+                qCont.appendChild(sDiv);
+            });
+
+            renderReadingPalette();
+        }
+
+        function renderReadingParagraphs(ev) {
+            const pCont = document.getElementById('rd-paragraphs');
+            pCont.style.fontSize = `${rdState.fontSize}px`;
+            pCont.innerHTML = rdState.test.paragraphs.map(p => {
+                let txt = escapeHtml(p.text);
+                if (ev && ev.paragraph === p.label && ev.quote) {
+                    const qEsc = escapeHtml(ev.quote.trim());
+                    if (txt.includes(qEsc)) {
+                        txt = txt.replace(qEsc, `<mark id="rd-active-ev" class="evidence-highlight"><span class="px-1 py-0.2 mr-1 text-[10px] font-sans font-bold bg-emerald-700 text-white rounded">Q${ev.qId} Proof</span>${qEsc}</mark>`);
+                    }
+                }
+                return `<div id="rd-para-${p.label}" class="relative pl-8"><span class="absolute left-0 top-0.5 w-6 h-6 rounded bg-slate-100 border border-slate-300 font-sans font-bold text-xs flex items-center justify-center select-none">${escapeHtml(p.label)}</span><p>${txt}</p></div>`;
+            }).join('');
+        }
+
+        function recordReadingAnswer(qId, val) {
+            const v = (val || '').trim();
+            if (v) rdState.answers[qId] = v;
+            else delete rdState.answers[qId];
+            renderReadingPalette();
+        }
+
+        function renderReadingPalette() {
+            const pal = document.getElementById('rd-palette');
+            pal.innerHTML = '';
+            const qs = rdState.test.questionSets.flatMap(s => s.questions);
+            document.getElementById('rd-answered-badge').textContent = `${Object.keys(rdState.answers).length} / ${qs.length} Answered`;
+            qs.forEach(q => {
+                const done = Boolean(rdState.answers[q.id]);
+                const btn = document.createElement('button');
+                btn.textContent = q.id;
+                btn.onclick = () => document.getElementById(`rd-q-${q.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                btn.className = done
+                    ? 'w-7 h-7 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer'
+                    : 'w-7 h-7 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 cursor-pointer';
+                pal.appendChild(btn);
+            });
+        }
+
+        function changeReadingFont(delta) {
+            rdState.fontSize = delta === 0 ? 15 : Math.min(20, Math.max(13, rdState.fontSize + delta));
+            document.getElementById('rd-paragraphs').style.fontSize = `${rdState.fontSize}px`;
+        }
+
+        document.addEventListener('mouseup', () => {
+            const sel = window.getSelection();
+            const tb = document.getElementById('reading-selection-toolbar');
+            const pBox = document.getElementById('rd-paragraphs');
+            if (!sel || sel.isCollapsed || !pBox || !pBox.contains(sel.anchorNode)) {
+                tb.classList.add('hidden');
+                return;
+            }
+            const rect = sel.getRangeAt(0).getBoundingClientRect();
+            tb.style.top = `${Math.max(10, rect.top - 40)}px`;
+            tb.style.left = `${Math.max(10, rect.left + rect.width / 2 - 45)}px`;
+            tb.classList.remove('hidden');
+        });
+
+        function applyReadingHighlight() {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed) return;
+            try {
+                const mark = document.createElement('mark');
+                mark.className = 'user-highlight';
+                sel.getRangeAt(0).surroundContents(mark);
+                sel.removeAllRanges();
+            } catch (e) { showToast('Highlight text within a single paragraph.', 'info'); }
+            document.getElementById('reading-selection-toolbar').classList.add('hidden');
+        }
+
+        function clearReadingHighlights() {
+            document.querySelectorAll('#rd-paragraphs mark.user-highlight').forEach(m => {
+                const p = m.parentNode;
+                while (m.firstChild) p.insertBefore(m.firstChild, m);
+                p.removeChild(m);
+            });
+        }
+
+        function switchReadingMobilePane(pane) {
+            const l = document.getElementById('rd-left-pane');
+            const r = document.getElementById('rd-right-pane');
+            if (pane === 'passage') { l.classList.remove('hidden'); r.classList.add('hidden'); }
+            else { l.classList.add('hidden'); r.classList.remove('hidden'); r.classList.add('flex'); }
+        }
+
+        async function generateReadingTest() {
+            document.getElementById('rd-loading').classList.remove('hidden');
+            document.getElementById('rd-workspace').classList.add('hidden');
+            document.getElementById('rd-results').classList.add('hidden');
+
+            const topic = document.getElementById('rd-topic-select').value;
+            const modLabels = { acad_p1: "Academic Passage 1", acad_p2: "Academic Passage 2", acad_p3: "Academic Passage 3", gt_sec3: "General Training Section 3" };
+
+            const payload = {
+                contents: [{ parts: [{ text: `Generate an authentic 10-question IELTS Reading test (${modLabels[rdState.module]}) on "${topic}" with 6 labeled paragraphs (A-F).` }] }],
+                systemInstruction: { parts: [{ text: "You are a Cambridge IELTS Reading Test Writer. Return valid JSON matching the schema. Include 3 question sets: Set 1 (Q1-4) 'tfng', Set 2 (Q5-7) 'matching_info' (options A-F), Set 3 (Q8-10) 'completion' (max 2 words verbatim from passage). Every question must include verbatim evidenceQuote from its evidenceParagraph." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING" },
+                            subtitle: { type: "STRING" },
+                            paragraphs: {
+                                type: "ARRAY",
+                                items: { type: "OBJECT", properties: { label: { type: "STRING" }, text: { type: "STRING" } }, required: ["label", "text"] }
+                            },
+                            questionSets: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        type: { type: "STRING" },
+                                        instruction: { type: "STRING" },
+                                        wordLimit: { type: "INTEGER", nullable: true },
+                                        paragraphOptions: { type: "ARRAY", nullable: true, items: { type: "STRING" } },
+                                        questions: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    id: { type: "INTEGER" },
+                                                    prompt: { type: "STRING" },
+                                                    answer: { type: "STRING" },
+                                                    acceptableAnswers: { type: "ARRAY", items: { type: "STRING" } },
+                                                    evidenceParagraph: { type: "STRING" },
+                                                    evidenceQuote: { type: "STRING" },
+                                                    explanation: { type: "STRING" }
+                                                },
+                                                required: ["id", "prompt", "answer", "acceptableAnswers", "evidenceParagraph", "evidenceQuote", "explanation"]
+                                            }
+                                        }
+                                    },
+                                    required: ["type", "instruction", "questions"]
+                                }
+                            }
+                        },
+                        required: ["title", "subtitle", "paragraphs", "questionSets"]
+                    }
+                }
+            };
+
+            try {
+                const test = await callGeminiAPI(payload);
+                test.module = rdState.module;
+                test.moduleLabel = modLabels[rdState.module];
+                loadReadingTest(test);
+                showToast(`New ${modLabels[rdState.module]} generated!`, 'success');
+            } catch (e) {
+                showToast('Could not generate passage. Add your Gemini API key in API Settings.', 'error');
+            } finally {
+                document.getElementById('rd-loading').classList.add('hidden');
+                document.getElementById('rd-workspace').classList.remove('hidden');
+            }
+        }
+
+        function gradeReadingTest() {
+            const qs = rdState.test.questionSets.flatMap(s => s.questions.map(q => ({ ...q, sType: s.type, wordLimit: s.wordLimit || 2 })));
+            let correct = 0;
+            const breakdown = document.getElementById('rd-res-breakdown');
+            breakdown.innerHTML = '';
+
+            const norm = s => (s || '').toLowerCase().trim().replace(/^(a|an|the)\s+/i, '').replace(/[.,!?()]/g, '').replace(/\s+/g, ' ');
+
+            qs.forEach(q => {
+                const user = (rdState.answers[q.id] || '').trim();
+                const tooLong = q.sType === 'completion' && user.split(/\s+/).filter(Boolean).length > q.wordLimit;
+                const accList = [q.answer, ...(q.acceptableAnswers || [])];
+                const ok = user && !tooLong && accList.some(a => norm(a) === norm(user));
+                if (ok) correct++;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border text-xs sm:text-sm space-y-2 ${ok ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200'}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold">Q${q.id}: ${ok ? '<span class="text-emerald-700">Correct</span>' : '<span class="text-ielts-crimson">Incorrect</span>'}</span>
+                        <button onclick="locateReadingEvidence(${q.id})" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-bold hover:bg-emerald-50 cursor-pointer">
+                            Locate Evidence (Para ${escapeHtml(q.evidenceParagraph)})
+                        </button>
+                    </div>
+                    <p class="text-slate-800">${escapeHtml(q.prompt)}</p>
+                    <div>Your Answer: <strong>${escapeHtml(user || 'Blank')}</strong> &bull; Key: <strong class="text-emerald-800">${escapeHtml(q.answer)}</strong></div>
+                    <p class="text-xs text-slate-600">${escapeHtml(q.explanation)}</p>
+                `;
+                breakdown.appendChild(card);
+            });
+
+            const raw40 = Math.round((correct / qs.length) * 40);
+            const isGT = rdState.test.module === 'gt_sec3';
+            let band = 4.0;
+            if (!isGT) {
+                if (raw40 >= 39) band = 9.0; else if (raw40 >= 37) band = 8.5; else if (raw40 >= 35) band = 8.0;
+                else if (raw40 >= 33) band = 7.5; else if (raw40 >= 30) band = 7.0; else if (raw40 >= 27) band = 6.5;
+                else if (raw40 >= 23) band = 6.0; else if (raw40 >= 19) band = 5.5; else if (raw40 >= 15) band = 5.0;
+            } else {
+                if (raw40 >= 40) band = 9.0; else if (raw40 >= 39) band = 8.5; else if (raw40 >= 37) band = 8.0;
+                else if (raw40 >= 36) band = 7.5; else if (raw40 >= 34) band = 7.0; else if (raw40 >= 32) band = 6.5;
+                else if (raw40 >= 30) band = 6.0; else if (raw40 >= 27) band = 5.5; else if (raw40 >= 23) band = 5.0;
+            }
+
+            document.getElementById('rd-res-label').textContent = isGT ? 'General Reading Band' : 'Academic Reading Band';
+            document.getElementById('rd-res-band').textContent = band.toFixed(1);
+            document.getElementById('rd-res-raw').textContent = `${correct} / ${qs.length} Correct (${raw40}/40 eq.)`;
+            document.getElementById('rd-res-summary').textContent = `You scored ${correct} out of ${qs.length} (${raw40}/40 equivalent), calibrated to IELTS Reading Band ${band.toFixed(1)}. Click "Locate Evidence" on any item below to highlight the proof sentence in the passage.`;
+
+            recordModuleScore('reading', band, `${rdState.test.moduleLabel}: ${rdState.test.title}`, `${correct}/${qs.length} correct`);
+            document.getElementById('rd-results').classList.remove('hidden');
+            document.getElementById('rd-results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function locateReadingEvidence(qId) {
+            const q = rdState.test.questionSets.flatMap(s => s.questions).find(item => item.id === qId);
+            if (!q) return;
+            if (window.innerWidth < 1024) switchReadingMobilePane('passage');
+            renderReadingParagraphs({ qId: q.id, paragraph: q.evidenceParagraph, quote: q.evidenceQuote });
+            document.getElementById('rd-workspace').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => {
+                (document.getElementById('rd-active-ev') || document.getElementById(`rd-para-${q.evidenceParagraph}`))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 250);
+        }
+
+        // ==========================================
+        // 5. WRITING MODULE ENGINE
+        // ==========================================
+        const wrState = {
+            task: 'task2',
+            timerSec: 40 * 60,
+            timerInt: null,
+            running: false
+        };
+
+        const wrPrompts = {
+            academic_task1: "The chart below shows the percentage of households in owned and rented accommodation in England and Wales between 1918 and 2011. Summarize the information by selecting and reporting the main features, and make comparisons where relevant.\n\n[Data Summary: In 1918, 23% owned homes and 77% rented. Home ownership rose steadily to 50% in 1971, peaked at 69% in 2001, and dipped slightly to 64% in 2011.]",
+            general_task1: "You recently bought a piece of equipment for your kitchen, but it did not work properly. You phoned the shop, but no action was taken. Write a letter to the shop manager. In your letter:\n- describe the problem with the equipment\n- explain what happened when you phoned the shop\n- say what you would like the manager to do.",
+            task2: "Some people believe that governments should invest more money in public transportation, while others argue that building more roads and highways is a better way to reduce traffic congestion. Discuss both views and give your own opinion."
+        };
+
+        const wrSampleEssay = "Traffic congestion has become a severe challenge in modern cities, sparking debate over whether public funds are better allocated to expanding road networks or upgrading public transit systems. While constructing additional highways may offer temporary relief, I firmly believe that investing in public transportation provides a far more sustainable and effective long-term solution.\n\nOn the one hand, proponents of road expansion argue that wider highways directly alleviate bottlenecks caused by rising car ownership. In rapidly developing suburbs where transit is sparse, private vehicles remain essential for commuting and transporting goods. Without adequate road infrastructure, economic productivity can suffer due to delayed deliveries.\n\nOn the other hand, expanding road capacity frequently triggers induced demand, whereby smoother traffic encourages even more people to drive, quickly returning congestion to its original levels. Conversely, a reliable, affordable public transit network—such as metro lines and dedicated bus lanes—can move thousands of commuters simultaneously while occupying a fraction of urban space and cutting carbon emissions.\n\nIn conclusion, although maintaining road networks has practical benefits, governments should prioritize public transportation to address the root cause of urban gridlock sustainably.";
+
+        function selectWritingTask(t) {
+            wrState.task = t;
+            document.querySelectorAll('.wr-tab-btn').forEach(b => b.className = 'wr-tab-btn px-4 py-2.5 rounded-xl text-left border border-slate-200 text-slate-700 hover:bg-slate-50 transition cursor-pointer');
+            document.getElementById(`wr-tab-${t}`).className = 'wr-tab-btn px-4 py-2.5 rounded-xl text-left border bg-slate-900 text-white border-slate-900 shadow-xs transition cursor-pointer';
+            const target = t === 'task2' ? 250 : 150;
+            document.getElementById('wr-target-label').textContent = `${target}+ words`;
+            document.getElementById('wr-prompt-input').value = wrPrompts[t];
+            resetWritingTimer();
+            updateWritingCounts();
+        }
+
+        function loadRandomWritingPrompt() {
+            document.getElementById('wr-prompt-input').value = wrPrompts[wrState.task];
+            showToast('Official prompt loaded.', 'info');
+        }
+
+        function loadSampleWritingEssay() {
+            selectWritingTask('task2');
+            document.getElementById('wr-essay-input').value = wrSampleEssay;
+            updateWritingCounts();
+            showToast('Sample essay loaded. Click "Grade My Essay" to test the examiner!', 'success');
+        }
+
+        function updateWritingCounts() {
+            const txt = document.getElementById('wr-essay-input').value.trim();
+            const words = txt ? txt.split(/\s+/).filter(Boolean).length : 0;
+            const paras = txt ? txt.split(/\n+/).filter(p => p.trim()).length : 0;
+            const target = wrState.task === 'task2' ? 250 : 150;
+            document.getElementById('wr-para-count').textContent = paras;
+            const badge = document.getElementById('wr-word-badge');
+            badge.textContent = `${words} / ${target} words`;
+            badge.className = words >= target
+                ? 'px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-mono font-bold'
+                : 'px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 font-mono font-bold';
+        }
+
+        function toggleWritingTimer() {
+            if (wrState.running) {
+                clearInterval(wrState.timerInt);
+                wrState.running = false;
+                document.getElementById('wr-timer-btn').textContent = 'Start';
+            } else {
+                wrState.running = true;
+                document.getElementById('wr-timer-btn').textContent = 'Pause';
+                wrState.timerInt = setInterval(() => {
+                    if (wrState.timerSec > 0) {
+                        wrState.timerSec--;
+                        const m = Math.floor(wrState.timerSec / 60), s = wrState.timerSec % 60;
+                        document.getElementById('wr-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                    } else {
+                        clearInterval(wrState.timerInt);
+                        wrState.running = false;
+                        showToast('Writing time is up!', 'error');
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetWritingTimer() {
+            clearInterval(wrState.timerInt);
+            wrState.running = false;
+            wrState.timerSec = (wrState.task === 'task2' ? 40 : 20) * 60;
+            document.getElementById('wr-timer').textContent = wrState.task === 'task2' ? '40:00' : '20:00';
+            document.getElementById('wr-timer-btn').textContent = 'Start';
+        }
+
+        async function gradeWritingEssay() {
+            const prompt = document.getElementById('wr-prompt-input').value.trim();
+            const essay = document.getElementById('wr-essay-input').value.trim();
+            const words = essay.split(/\s+/).filter(Boolean).length;
+            if (!prompt || words < 25) {
+                showToast('Please enter a prompt and at least 25 words to evaluate.', 'error');
+                return;
+            }
+
+            document.getElementById('wr-loading').classList.remove('hidden');
+            document.getElementById('wr-results').classList.add('hidden');
+
+            const payload = {
+                contents: [{ parts: [{ text: `TASK: ${wrState.task}\nPROMPT:\n${prompt}\n\nESSAY (${words} words):\n${essay}` }] }],
+                systemInstruction: { parts: [{ text: "You are a Senior Certified IELTS Writing Examiner. Grade strictly on the 0.0-9.0 (0.5 increment) official rubric across Task Achievement/Response, Coherence & Cohesion, Lexical Resource, and Grammatical Range & Accuracy. Penalize underlength scripts (<150 words Task 1, <250 words Task 2). Provide 4-6 sentence corrections and a full Band 9.0 model rewrite." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            overallBand: { type: "NUMBER" },
+                            cefrLevel: { type: "STRING" },
+                            examinerSummary: { type: "STRING" },
+                            c1Score: { type: "NUMBER" }, c1Feedback: { type: "STRING" },
+                            c2Score: { type: "NUMBER" }, c2Feedback: { type: "STRING" },
+                            c3Score: { type: "NUMBER" }, c3Feedback: { type: "STRING" },
+                            c4Score: { type: "NUMBER" }, c4Feedback: { type: "STRING" },
+                            corrections: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: { original: { type: "STRING" }, improved: { type: "STRING" }, note: { type: "STRING" } },
+                                    required: ["original", "improved", "note"]
+                                }
+                            },
+                            band9Model: { type: "STRING" }
+                        },
+                        required: ["overallBand", "cefrLevel", "examinerSummary", "c1Score", "c1Feedback", "c2Score", "c2Feedback", "c3Score", "c3Feedback", "c4Score", "c4Feedback", "corrections", "band9Model"]
+                    }
+                }
+            };
+
+            try {
+                const res = await callGeminiAPI(payload);
+                document.getElementById('wr-res-band').textContent = Number(res.overallBand).toFixed(1);
+                document.getElementById('wr-res-cefr').textContent = `CEFR ${res.cefrLevel}`;
+                document.getElementById('wr-res-summary').textContent = res.examinerSummary;
+
+                document.getElementById('wr-c1-title').textContent = wrState.task === 'task2' ? 'Task Response' : 'Task Achievement';
+                document.getElementById('wr-c1-score').textContent = Number(res.c1Score).toFixed(1);
+                document.getElementById('wr-c1-fb').textContent = res.c1Feedback;
+                document.getElementById('wr-c2-score').textContent = Number(res.c2Score).toFixed(1);
+                document.getElementById('wr-c2-fb').textContent = res.c2Feedback;
+                document.getElementById('wr-c3-score').textContent = Number(res.c3Score).toFixed(1);
+                document.getElementById('wr-c3-fb').textContent = res.c3Feedback;
+                document.getElementById('wr-c4-score').textContent = Number(res.c4Score).toFixed(1);
+                document.getElementById('wr-c4-fb').textContent = res.c4Feedback;
+
+                document.getElementById('wr-res-corrections').innerHTML = (res.corrections || []).map(c => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                        <div class="text-rose-700 line-through">${escapeHtml(c.original)}</div>
+                        <div class="text-emerald-800 font-bold">${escapeHtml(c.improved)}</div>
+                        <div class="text-slate-600">${escapeHtml(c.note)}</div>
+                    </div>
+                `).join('');
+
+                document.getElementById('wr-res-model').innerHTML = (res.band9Model || '').split(/\n+/).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+                recordModuleScore('writing', res.overallBand, wrState.task === 'task2' ? 'Task 2 Essay' : 'Task 1 Report/Letter', `${words} words`);
+                document.getElementById('wr-results').classList.remove('hidden');
+                document.getElementById('wr-results').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                showToast('Could not grade essay. Add your Gemini API key in API Settings.', 'error');
+            } finally {
+                document.getElementById('wr-loading').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 6. SPEAKING MODULE ENGINE (3-PART LIVE VOICE EXAMINER)
+        // ==========================================
+        const spState = {
+            part: 1,
+            qIndex: 0,
+            transcript: [],
+            recognition: null,
+            isListening: false,
+            prepTimer: null,
+            questions: {
+                part1: [
+                    "Good morning. My name is Dr. Eleanor Vance. Let's talk about where you live. What do you enjoy most about your hometown or current city?",
+                    "Do you think your neighborhood is a good place for young people to live and work? Why or why not?",
+                    "Let's move on to daily routines. How do you usually organize your time during a busy week?"
+                ],
+                part2: {
+                    prompt: "Now I am going to give you a topic and I'd like you to talk about it for one to two minutes. You have one minute to think about what you are going to say.",
+                    topic: "Describe a practical skill you learned outside of school or university that has been useful to you.",
+                    bullets: [
+                        "what the skill is",
+                        "when and how you learned it",
+                        "how difficult it was to master",
+                        "and explain why this skill has been useful in your life."
+                    ]
+                },
+                part3: [
+                    "We've been talking about learning practical skills. In your opinion, do modern schools focus too much on theoretical exams rather than hands-on life skills?",
+                    "How has online video learning changed the way adults acquire new professional or personal abilities today?"
+                ]
+            }
+        };
+
+        function initSpeakingRecognition() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) return;
+            spState.recognition = new SpeechRec();
+            spState.recognition.continuous = true;
+            spState.recognition.interimResults = true;
+            spState.recognition.lang = 'en-US';
+
+            spState.recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    }
+                }
+                if (finalTranscript) {
+                    const box = document.getElementById('sp-response-input');
+                    box.value = (box.value + ' ' + finalTranscript).trim();
+                }
+            };
+
+            spState.recognition.onend = () => {
+                spState.isListening = false;
+                document.getElementById('sp-mic-label').textContent = 'Start Microphone';
+                document.getElementById('sp-mic-status').textContent = 'Microphone paused.';
+            };
+        }
+
+        function toggleSpeechRecognition() {
+            if (!spState.recognition) initSpeakingRecognition();
+            if (!spState.recognition) {
+                showToast('Live microphone speech-to-text is supported in Chrome/Edge/Safari. You can also type your answer directly.', 'info');
+                return;
+            }
+            if (spState.isListening) {
+                spState.recognition.stop();
+                spState.isListening = false;
+                document.getElementById('sp-mic-label').textContent = 'Start Microphone';
+                document.getElementById('sp-mic-status').textContent = 'Recording stopped.';
+            } else {
+                spState.recognition.start();
+                spState.isListening = true;
+                document.getElementById('sp-mic-label').textContent = 'Stop Microphone';
+                document.getElementById('sp-mic-status').textContent = 'Listening... Speak clearly into your microphone.';
+            }
+        }
+
+        function updateSpeakingPromptUI() {
+            document.querySelectorAll('.sp-step-btn').forEach(b => b.className = 'sp-step-btn p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-left transition cursor-pointer');
+            document.getElementById(`sp-step-${spState.part}`).className = 'sp-step-btn p-2.5 rounded-xl border bg-slate-900 text-white border-slate-900 text-left transition cursor-pointer';
+
+            const cueBox = document.getElementById('sp-cue-card');
+            if (spState.part === 1) {
+                cueBox.classList.add('hidden');
+                const q = spState.questions.part1[spState.qIndex] || spState.questions.part1[0];
+                document.getElementById('sp-current-part-label').textContent = `Part 1 — Question ${spState.qIndex + 1} of ${spState.questions.part1.length}`;
+                document.getElementById('sp-examiner-question').textContent = `"${q}"`;
+            } else if (spState.part === 2) {
+                cueBox.classList.remove('hidden');
+                document.getElementById('sp-current-part-label').textContent = `Part 2 — Individual Long Turn (1–2 Minutes)`;
+                document.getElementById('sp-examiner-question').textContent = `"${spState.questions.part2.prompt}"`;
+                document.getElementById('sp-cue-topic').textContent = spState.questions.part2.topic;
+                document.getElementById('sp-cue-bullets').innerHTML = spState.questions.part2.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('');
+            } else {
+                cueBox.classList.add('hidden');
+                const q = spState.questions.part3[spState.qIndex] || spState.questions.part3[0];
+                document.getElementById('sp-current-part-label').textContent = `Part 3 — Abstract Discussion ${spState.qIndex + 1} of ${spState.questions.part3.length}`;
+                document.getElementById('sp-examiner-question').textContent = `"${q}"`;
+            }
+        }
+
+        function speakCurrentExaminerPrompt() {
+            if (typeof speechSynthesis === 'undefined') return;
+            speechSynthesis.cancel();
+            const txt = document.getElementById('sp-examiner-question').textContent.replace(/"/g, '');
+            const u = new SpeechSynthesisUtterance(txt);
+            u.rate = 0.98;
+            speechSynthesis.speak(u);
+        }
+
+        function jumpSpeakingPart(p) {
+            spState.part = p;
+            spState.qIndex = 0;
+            updateSpeakingPromptUI();
+        }
+
+        function startPart2PrepTimer() {
+            if (spState.prepTimer) clearInterval(spState.prepTimer);
+            let sec = 60;
+            document.getElementById('sp-p2-timer').textContent = '01:00';
+            spState.prepTimer = setInterval(() => {
+                sec--;
+                if (sec > 0) {
+                    document.getElementById('sp-p2-timer').textContent = `00:${String(sec).padStart(2, '0')}`;
+                } else {
+                    clearInterval(spState.prepTimer);
+                    document.getElementById('sp-p2-timer').textContent = 'SPEAK';
+                    showToast('1-minute preparation time finished! Please begin your 2-minute Part 2 talk now.', 'info');
+                }
+            }, 1000);
+        }
+
+        function submitSpeakingTurn() {
+            if (spState.isListening && spState.recognition) spState.recognition.stop();
+            const ans = document.getElementById('sp-response-input').value.trim();
+            if (!ans) {
+                showToast('Please speak or type your response before advancing.', 'error');
+                return;
+            }
+
+            const qText = spState.part === 2
+                ? `[Cue Card] ${spState.questions.part2.topic}`
+                : document.getElementById('sp-examiner-question').textContent;
+
+            spState.transcript.push({ part: spState.part, question: qText, answer: ans });
+            document.getElementById('sp-response-input').value = '';
+
+            // Render Transcript Log
+            const log = document.getElementById('sp-transcript-log');
+            document.getElementById('sp-turn-counter').textContent = `${spState.transcript.length} Responses Recorded`;
+            log.innerHTML = spState.transcript.map((t, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <div class="text-[10px] font-bold uppercase text-amber-700">Part ${t.part} &bull; Turn ${i + 1}</div>
+                    <div class="text-xs font-semibold text-slate-700">${escapeHtml(t.question)}</div>
+                    <div class="text-xs text-slate-900 bg-white p-2 rounded border border-slate-100">"${escapeHtml(t.answer)}"</div>
+                </div>
+            `).join('');
+
+            // Advance Question or Part
+            if (spState.part === 1) {
+                if (spState.qIndex + 1 < spState.questions.part1.length) spState.qIndex++;
+                else { spState.part = 2; spState.qIndex = 0; }
+            } else if (spState.part === 2) {
+                spState.part = 3;
+                spState.qIndex = 0;
+            } else {
+                if (spState.qIndex + 1 < spState.questions.part3.length) spState.qIndex++;
+                else showToast('All 3 parts completed! Click "Finish & Grade Speaking" for your official band score.', 'success');
+            }
+            updateSpeakingPromptUI();
+            speakCurrentExaminerPrompt();
+        }
+
+        function startNewSpeakingSession() {
+            spState.part = 1;
+            spState.qIndex = 0;
+            spState.transcript = [];
+            document.getElementById('sp-response-input').value = '';
+            document.getElementById('sp-turn-counter').textContent = '0 Responses Recorded';
+            document.getElementById('sp-transcript-log').innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">New speaking session started. Answer Part 1 Question 1 to begin.</div>`;
+            document.getElementById('sp-results').classList.add('hidden');
+            updateSpeakingPromptUI();
+            showToast('New 3-part IELTS Speaking session initialized.', 'info');
+        }
+
+        async function gradeSpeakingSession() {
+            if (spState.transcript.length === 0) {
+                const currentDraft = document.getElementById('sp-response-input').value.trim();
+                if (currentDraft) {
+                    submitSpeakingTurn();
+                } else {
+                    showToast('Please record at least one spoken response before grading.', 'error');
+                    return;
+                }
+            }
+
+            document.getElementById('sp-loading').classList.remove('hidden');
+            document.getElementById('sp-results').classList.add('hidden');
+
+            const fullTranscript = spState.transcript.map(t => `PART ${t.part}\nExaminer: ${t.question}\nCandidate: ${t.answer}`).join('\n\n');
+
+            const payload = {
+                contents: [{ parts: [{ text: `Evaluate this IELTS Speaking candidate transcript:\n\n${fullTranscript}` }] }],
+                systemInstruction: { parts: [{ text: "You are a Senior Certified IELTS Speaking Examiner. Grade strictly on the official 0.0-9.0 (0.5 increment) Speaking rubric across: 1. Fluency & Coherence, 2. Lexical Resource, 3. Grammatical Range & Accuracy, and 4. Pronunciation & Intelligibility (inferred from phrasing, chunking, and natural rhythm). Provide 2-3 Band 9.0 spoken upgrades." }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            overallBand: { type: "NUMBER" },
+                            cefrLevel: { type: "STRING" },
+                            examinerSummary: { type: "STRING" },
+                            fcScore: { type: "NUMBER" }, fcFeedback: { type: "STRING" },
+                            lrScore: { type: "NUMBER" }, lrFeedback: { type: "STRING" },
+                            grScore: { type: "NUMBER" }, grFeedback: { type: "STRING" },
+                            prScore: { type: "NUMBER" }, prFeedback: { type: "STRING" },
+                            upgrades: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: { original: { type: "STRING" }, band9Spoken: { type: "STRING" }, tip: { type: "STRING" } },
+                                    required: ["original", "band9Spoken", "tip"]
+                                }
+                            }
+                        },
+                        required: ["overallBand", "cefrLevel", "examinerSummary", "fcScore", "fcFeedback", "lrScore", "lrFeedback", "grScore", "grFeedback", "prScore", "prFeedback", "upgrades"]
+                    }
+                }
+            };
+
+            try {
+                const res = await callGeminiAPI(payload);
+                document.getElementById('sp-res-band').textContent = Number(res.overallBand).toFixed(1);
+                document.getElementById('sp-res-cefr').textContent = `CEFR ${res.cefrLevel}`;
+                document.getElementById('sp-res-summary').textContent = res.examinerSummary;
+
+                document.getElementById('sp-c1-score').textContent = Number(res.fcScore).toFixed(1);
+                document.getElementById('sp-c1-fb').textContent = res.fcFeedback;
+                document.getElementById('sp-c2-score').textContent = Number(res.lrScore).toFixed(1);
+                document.getElementById('sp-c2-fb').textContent = res.lrFeedback;
+                document.getElementById('sp-c3-score').textContent = Number(res.grScore).toFixed(1);
+                document.getElementById('sp-c3-fb').textContent = res.grFeedback;
+                document.getElementById('sp-c4-score').textContent = Number(res.prScore).toFixed(1);
+                document.getElementById('sp-c4-fb').textContent = res.prFeedback;
+
+                document.getElementById('sp-res-upgrades').innerHTML = (res.upgrades || []).map(u => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                        <div class="text-slate-500">Candidate: "${escapeHtml(u.original)}"</div>
+                        <div class="text-emerald-800 font-bold">Band 9 Spoken: "${escapeHtml(u.band9Spoken)}"</div>
+                        <div class="text-slate-600">${escapeHtml(u.tip)}</div>
+                    </div>
+                `).join('');
+
+                recordModuleScore('speaking', res.overallBand, '3-Part Speaking Interview', `${spState.transcript.length} turns`);
+                document.getElementById('sp-results').classList.remove('hidden');
+                document.getElementById('sp-results').scrollIntoView({ behavior: 'smooth' });
+            } catch (e) {
+                showToast('Could not grade speaking session. Add your Gemini API key in API Settings.', 'error');
+            } finally {
+                document.getElementById('sp-loading').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 7. BOOTSTRAP ALL MODULES ON PAGE LOAD
+        // ==========================================
+        window.onload = function () {
+            loadPortalStorage();
+            loadListeningTest(sampleListeningTest);
+            loadReadingTest(sampleReadingTest);
+            selectWritingTask('task2');
+            updateSpeakingPromptUI();
+            initSpeakingRecognition();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
